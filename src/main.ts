@@ -1,19 +1,25 @@
 import { createFormulaEditor } from "./editor/create-editor";
 import "./style.css";
 
-const editorHost = document.querySelector<HTMLDivElement>("#editor");
-const status = document.querySelector<HTMLSpanElement>("#status");
+function requireElement<T extends Element>(selector: string): T {
+  const element = document.querySelector<T>(selector);
 
-if (!editorHost || !status) {
-  throw new Error("Exceler UI elements are missing.");
+  if (element === null) {
+    throw new Error(`Required UI element not found: ${selector}`);
+  }
+
+  return element;
 }
+
+const editorHost = requireElement<HTMLDivElement>("#editor");
+const status = requireElement<HTMLSpanElement>("#status");
 
 const editor = createFormulaEditor(editorHost);
 
 function updateStatus(): void {
   const model = editor.getModel();
 
-  if (!model) {
+  if (model === null) {
     status.textContent = "No document";
     return;
   }
