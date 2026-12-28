@@ -16,6 +16,7 @@ export interface SourceSpan {
  * Excel function is a separate semantic question.
  */
 export type TokenKind =
+  | "formula-prefix"
   | "number"
   | "string"
   | "boolean"
