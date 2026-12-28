@@ -195,18 +195,22 @@ function scheduleReadouts(): void {
   metricsTimer = window.setTimeout(updateReadouts, 180);
 }
 
+let diagnosticTimer = 0;
 function scheduleDiagnostic(): void {
-  if (!adapter || !diagnosticsEnabled) return;
-  const diagnostic = findDiagnostic(adapter.getText());
-  adapter.setDiagnostic(diagnostic);
-  if (!diagnostic) {
-    statusDiagnostic.textContent = "診断: OK";
-    diagnosticDetail.textContent = "括弧の対応に問題は見つかりませんでした。";
-  } else {
-    statusDiagnostic.textContent = "診断: ERROR";
-    diagnosticDetail.textContent = currentDiagnostic.message + " UTF-16 offset " +
-      currentDiagnostic.from + "–" + currentDiagnostic.to;
-  }
+  window.clearTimeout(diagnosticTimer);
+  diagnosticTimer = window.setTimeout(() => {
+    if (!adapter || !diagnosticsEnabled) return;
+    const diagnostic = findDiagnostic(adapter.getText());
+    adapter.setDiagnostic(diagnostic);
+    if (!diagnostic) {
+      statusDiagnostic.textContent = "診断: OK";
+      diagnosticDetail.textContent = "括弧の対応に問題は見つかりませんでした。";
+    } else {
+      statusDiagnostic.textContent = "診断: ERROR";
+      diagnosticDetail.textContent = diagnostic.message + " UTF-16 offset " +
+        diagnostic.from + "–" + diagnostic.to;
+    }
+  }, 160);
 }
 
 function recordInput(): void {
@@ -259,6 +263,7 @@ function makeCodeMirror(): Adapter {
         wrapping.of([]),
         EditorView.updateListener.of((update) => {
           if (update.docChanged || update.selectionSet) scheduleReadouts();
+          if (update.docChanged && diagnosticsEnabled) scheduleDiagnostic();
         })
       ]
     })
@@ -364,6 +369,13 @@ function makeMonaco(): Adapter {
   });
 
   const model = editor.getModel();
+  const disposables = [
+    editor.onDidChangeModelContent(() => {
+      scheduleReadouts();
+      if (diagnosticsEnabled) scheduleDiagnostic();
+    }),
+    editor.onDidChangeCursorPosition(() => scheduleReadouts())
+  ];
   return {
     getText: () => editor.getValue(),
     getCursor: () => {
@@ -401,7 +413,10 @@ function makeMonaco(): Adapter {
       editor.trigger("exceler-lab", "editor.action.triggerSuggest", {});
     },
     focus: () => editor.focus(),
-    destroy: () => editor.dispose()
+    destroy: () => {
+      for (const disposable of disposables) disposable.dispose();
+      editor.dispose();
+    }
   };
 }
 
@@ -426,7 +441,6 @@ function mount(next: Engine): void {
 
   element<HTMLElement>("engine-name").textContent = next === "monaco" ? "Monaco Editor" : "CodeMirror 6";
   element<HTMLElement>("editor-hint").textContent = "Ctrl+Space: 補完 · Ctrl+F: 検索";
-  setupInputMeasurements();
   scheduleReadouts();
   statusDiagnostic.textContent = diagnosticsEnabled ? "診断: 未実行" : "診断: OFF";
 }
@@ -454,7 +468,6 @@ element<HTMLButtonElement>("diagnose").addEventListener("click", (event) => {
   (event.currentTarget as HTMLButtonElement).textContent = diagnosticsEnabled ? "診断をOFF" : "診断する";
   if (diagnosticsEnabled) scheduleDiagnostic();
   else {
-    currentDiagnostic = null;
     adapter?.setDiagnostic(null);
     statusDiagnostic.textContent = "診断: OFF";
     diagnosticDetail.textContent = "診断は無効です。";
@@ -496,4 +509,5 @@ element<HTMLButtonElement>("export").addEventListener("click", () => {
   URL.revokeObjectURL(url);
 });
 
+setupInputMeasurements();
 mount("codemirror");
