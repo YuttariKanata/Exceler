@@ -1,53 +1,57 @@
-# References and research sources
+# 参考資料・調査先
 
-This file records primary references for the application platform and formula-language research. It is not an exhaustive bibliography.
+アプリケーション基盤と Excel 数式言語の調査に使う資料を記録します。網羅的な文献目録ではありません。
 
-## Application platform
+## アプリケーション基盤
 
-- [Vite — Getting Started](https://vite.dev/guide/)
-  - Development server, build tool, and TypeScript project templates.
+- [Vite — はじめに](https://vite.dev/guide/)
+  - 開発サーバー、ビルドツール、TypeScript プロジェクトのテンプレート。
 - [CodeMirror 6](https://codemirror.net/)
-  - Extensible browser-based text editor.
-- [CodeMirror — Writing a Language Package](https://codemirror.net/examples/lang-package/)
-  - Describes language integration, Lezer grammars, stream parsers, and custom parsers.
-- [MDN — Making PWAs installable](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_Installable)
-  - Installation behavior and requirements for progressive web applications.
-- [Electron — Process Model](https://www.electronjs.org/docs/latest/tutorial/process-model)
-  - Main and renderer process responsibilities.
-- [Electron — Inter-Process Communication](https://www.electronjs.org/docs/latest/tutorial/ipc)
-  - Communication between Electron processes.
-- [Tauri — Architecture](https://v2.tauri.app/concept/architecture/)
-  - WebView frontend and native application core architecture.
+  - ブラウザーで動作する拡張可能なテキストエディター。
+- [CodeMirror — 言語パッケージの作成](https://codemirror.net/examples/lang-package/)
+  - 言語サポート、Lezer 文法、ストリームパーサー、独自 Parser などの連携方法。
+- [TypeScript Handbook — Union Types](https://www.typescriptlang.org/docs/handbook/unions-and-intersections.html)
+  - 複数の AST ノード型をまとめるユニオン型。
+- [TypeScript Handbook — Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)
+  - kind などの判別フィールドに基づく型の絞り込み。
+- [MDN — PWA をインストール可能にする](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_Installable)
+  - Progressive Web App のインストール条件と挙動。
+- [Electron — プロセスモデル](https://www.electronjs.org/docs/latest/tutorial/process-model)
+  - Main プロセスと Renderer プロセスの役割。
+- [Electron — プロセス間通信](https://www.electronjs.org/docs/latest/tutorial/ipc)
+  - Electron のプロセス間通信。
+- [Tauri — アーキテクチャ](https://v2.tauri.app/concept/architecture/)
+  - WebView フロントエンドとネイティブアプリケーションコアの構成。
 
-## Excel formula language
+## Excel 数式言語
 
-Primary research should prioritize Microsoft documentation and empirical tests in the target Excel version.
+調査では Microsoft の公式資料と、対象バージョンの Excel を使った実機検証を優先します。
 
-Topics requiring dedicated source notes include:
+個別に資料を集める必要がある主な項目：
 
-- Formula operators and precedence.
-- A1 and R1C1 references.
-- Reference operators, especially intersection and union.
-- Dynamic arrays, implicit intersection, and spill references.
-- `LET` and `LAMBDA`.
-- Structured references.
-- Function argument omission and error behavior.
-- Locale-dependent formula syntax.
+- 数式演算子と優先順位
+- A1 形式・R1C1 形式の参照
+- 参照演算子、特に共通部分と結合
+- 動的配列、暗黙的な共通部分、スピル参照
+- LET と LAMBDA
+- 構造化参照
+- 引数の省略とエラー時の挙動
+- ロケール依存の数式構文
 
-When adding a behavior to the compatibility documentation, record whether the claim is:
+互換性に関する情報を追加するときは、次のどれに該当するか記録してください。
 
-1. **Officially documented** — stated in Microsoft documentation.
-2. **Empirically verified** — reproduced in a specified Excel version and locale.
-3. **Community-observed** — reported in a public implementation or write-up but not yet reproduced.
-4. **Hypothesis** — not yet verified.
+1. **公式資料で確認済み** — Microsoft の公式資料に記載されている。
+2. **実機検証済み** — バージョンとロケールを明示して Excel で再現した。
+3. **コミュニティで報告済み** — 公開実装や記事で報告されているが、まだ再現していない。
+4. **仮説** — 未検証である。
 
-## Community sources to investigate
+## 調査したいコミュニティ資料
 
-These are discovery points for real-world Excel one-liner examples and implementation notes. They should be cited individually when a specific claim or test case is derived from them.
+Excel ワンライナーの実例や実装上の知見を探すための入口です。特定の主張やテストケースの出典にした場合は、個別の記事へリンクしてください。
 
-- [vunu on note](https://note.com/vunu)
-- [leal_yucca2451 on note](https://note.com/leal_yucca2451)
-- [kenji_uema on note](https://note.com/kenji_uema)
-- [lambda_chan on note](https://note.com/lambda_chan)
+- [vunu さんの note](https://note.com/vunu)
+- [leal_yucca2451 さんの note](https://note.com/leal_yucca2451)
+- [kenji_uema さんの note](https://note.com/kenji_uema)
+- [lambda_chan さんの note](https://note.com/lambda_chan)
 
-Publicly visible formulas are not automatically licensed for redistribution. Prefer attributing the source and creating small, independent test cases unless reuse is clearly permitted.
+Web 上で公開されている数式であっても、自由に再配布できるとは限りません。再利用の許諾が明確でない場合は、出典を記録したうえで、独立した小さなテストケースを作る方針を推奨します。
