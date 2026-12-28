@@ -1,0 +1,48 @@
+name: Editor comparison lab
+
+on:
+  push:
+    branches:
+      - experiment/editor-comparison
+    paths:
+      - "experiments/editor-comparison/**"
+      - ".github/workflows/editor-comparison.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+
+      - name: Install Web benchmark dependencies
+        run: npm install
+        working-directory: experiments/editor-comparison/web
+
+      - name: Build Web benchmark
+        run: npm run build
+        working-directory: experiments/editor-comparison/web
+
+      - name: Configure MSVC x64 environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Prepare official Scintilla SDK and DLL
+        shell: pwsh
+        run: ./prepare.ps1
+        working-directory: experiments/editor-comparison/native
+
+      - name: Build Scintilla Win32 benchmark
+        shell: pwsh
+        run: ./build.ps1
+        working-directory: experiments/editor-comparison/native
