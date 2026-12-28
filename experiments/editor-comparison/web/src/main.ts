@@ -164,6 +164,7 @@ const metricLatency = element<HTMLElement>("metric-latency");
 const metricPercentiles = element<HTMLElement>("metric-percentiles");
 const metricLines = element<HTMLElement>("metric-lines");
 const metricHeap = element<HTMLElement>("metric-heap");
+const metricInit = element<HTMLElement>("metric-init");
 const statusCursor = element<HTMLElement>("status-cursor");
 const statusContext = element<HTMLElement>("status-context");
 const statusDiagnostic = element<HTMLElement>("status-diagnostic");
@@ -199,6 +200,7 @@ function updateReadouts(): void {
     : p50.toFixed(2) + " / " + p95.toFixed(2) + " ms";
   const memory = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
   metricHeap.textContent = memory ? (memory.usedJSHeapSize / 1048576).toFixed(1) + " MiB" : "非対応";
+  metricInit.textContent = initializationDurationMs.toFixed(1) + " ms";
   statusCursor.textContent = "Ln " + line + ", Col " + column + " · Sel " + (selection.to - selection.from);
   statusContext.textContent = context
     ? context.functionName + " / 引数 " + context.argumentIndex
