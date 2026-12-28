@@ -26,7 +26,7 @@ Exceler では、利用者にとってコードエディターとして使いや
 
 ## 初回比較結果
 
-結果の詳細は [初回比較記録](../../experiments/editor-comparison/results/2026-12-28-initial.md) を参照してください。
+結果の詳細は [初回比較記録](../research/editor-comparison-initial.md) を参照してください。
 
 - CodeMirror 6 と Monaco は、報告された 1 KiB の読み込み時間がそれぞれ約 12 ms、約 10 ms で、大差は見られなかった。
 - CodeMirror は約 10,000 文字を超える部分のハイライトが停止した。原因の切り分けは未完了。
