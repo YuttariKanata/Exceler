@@ -258,12 +258,12 @@ function makeCodeMirror(): Adapter {
     token(stream) {
       if (stream.eatSpace()) return null;
       if (stream.match(/"(?:[^"]|"")*"/)) return "string";
-      if (stream.match(/#(?:N\\/A|VALUE!|REF!|NAME\\?|DIV\\/0!|NUM!|NULL!)/i)) return "atom";
-      if (stream.match(/\\b(?:LET|LAMBDA|IF|IFERROR|FILTER|MAP|REDUCE|SCAN|SUM|AVERAGE|SEQUENCE|XLOOKUP|MOD)\\b/i)) return "keyword";
-      if (stream.match(/\\$?[A-Z]{1,3}\\$?\\d+\\b/i)) return "variableName";
-      if (stream.match(/\\d+(?:\\.\\d+)?(?:[Ee][+-]?\\d+)?/)) return "number";
+      if (stream.match(/#(?:N\/A|VALUE!|REF!|NAME\?|DIV\/0!|NUM!|NULL!)/i)) return "atom";
+      if (stream.match(/\b(?:LET|LAMBDA|IF|IFERROR|FILTER|MAP|REDUCE|SCAN|SUM|AVERAGE|SEQUENCE|XLOOKUP|MOD)\b/i)) return "keyword";
+      if (stream.match(/\$?[A-Z]{1,3}\$?\d+\b/i)) return "variableName";
+      if (stream.match(/\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?/)) return "number";
       if (stream.match(/[A-Z_][A-Z0-9_.]*/i)) return "variableName";
-      if (stream.match(/[+\\-*\\/^&=<>%,;:{}()[\\]#!@]/)) return "operator";
+      if (stream.match(/[+\-*\/^&=<>%,;:{}()[\]#!@]/)) return "operator";
       stream.next();
       return null;
     }
