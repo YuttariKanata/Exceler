@@ -15,7 +15,7 @@ Open Developer PowerShell for VS 2022 and run:
     .\build.ps1
     .\run.ps1
 
-prepare.ps1 downloads the official Scintilla 5.7.0 source archive and SciTE 5.7.0 Windows package. It copies the public headers and SciLexer.dll into ignored local directories. Downloaded binaries are not committed.
+prepare.ps1 downloads the official Scintilla 5.7.0 source archive and SciTE 5.7.0 Windows package. It copies the public headers and Scintilla.dll / SciLexer.dll into ignored local directories. Downloaded binaries are not committed.
 
 The app provides size fixtures, wrap toggling, simple syntax styling, a bracket diagnostic indicator, an AutoComplete list, and a function Call Tip.
 
