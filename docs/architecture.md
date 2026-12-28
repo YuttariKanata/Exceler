@@ -1,121 +1,125 @@
-# Architecture
+# アーキテクチャ
 
-> This document describes a proposed architecture. It is intentionally implementation-independent while the project is still being planned.
+> これは設計案です。企画段階のため、特定のディレクトリ構成や実装方法を確定するものではありません。
 
-## Guiding principle
+## 基本方針
 
-Keep the **Excel formula language core** independent from the **editor UI**.
+**Excel 数式言語の処理系**と**エディター UI**を分離します。
 
-The parser should be usable in tests without starting a browser or creating an editor instance. The UI should consume parser results rather than reimplementing formula syntax.
+数式処理系は、ブラウザーを起動したりエディターのインスタンスを作ったりせずに、テストから直接呼び出せるようにします。UI は数式の文法を独自に再実装せず、数式処理系の結果を利用します。
 
-## Conceptual components
+## 概念図
 
-```text
-┌─────────────────────────────────────────────────────┐
-│                    Exceler UI                        │
-│                                                     │
-│  ┌─────────────────────┐  ┌──────────────────────┐  │
-│  │ CodeMirror 6        │  │ AST / diagnostics    │  │
-│  │ formula text editor │  │ inspector            │  │
-│  └──────────┬──────────┘  └──────────▲───────────┘  │
-│             │ formula text            │ parse result │
-│             ▼                         │             │
-│  ┌────────────────────────────────────┴───────────┐  │
-│  │              Exceler formula core              │  │
-│  │                                                 │  │
-│  │  Lexer → Parser → AST → Diagnostics             │  │
-│  │                         └→ Semantic analysis    │  │
-│  └─────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────┘
-```
+    ┌─────────────────────────────────────────────────────┐
+    │                    Exceler UI                        │
+    │                                                     │
+    │  ┌─────────────────────┐  ┌──────────────────────┐  │
+    │  │ CodeMirror 6        │  │ AST / 診断ビュー     │  │
+    │  │ 数式テキストエディター│  │                      │  │
+    │  └──────────┬──────────┘  └──────────▲───────────┘  │
+    │             │ 数式テキスト             │ 解析結果      │
+    │             ▼                         │             │
+    │  ┌────────────────────────────────────┴───────────┐  │
+    │  │              Exceler 数式処理系                 │  │
+    │  │                                                 │  │
+    │  │  Lexer → Parser → AST → 診断                     │  │
+    │  │                         └→ 意味解析              │  │
+    │  └─────────────────────────────────────────────────┘  │
+    └─────────────────────────────────────────────────────┘
 
-This is a logical diagram, not a prescribed directory layout.
+これは責務の関係を表した概念図であり、そのままディレクトリ構成を指定するものではありません。
 
-## Formula core
+## 数式処理系
 
-The formula core should eventually contain the following concepts:
+数式処理系には、最終的に次の要素を用意します。
 
-### Source text and spans
+### 元の数式と位置情報
 
-Every token, AST node, and diagnostic should be able to refer to its source range. A source span should use a documented offset convention (for example, zero-based UTF-16 offsets if it is passed directly to browser editor APIs).
+すべてのトークン、AST ノード、診断情報が、元の数式中の範囲を参照できるようにします。
 
-Source positions make it possible to highlight errors, select syntax nodes, show tooltips, and navigate between declarations and references.
+位置情報の単位と規約は明文化します。例えば、ブラウザーのエディター API と直接対応させるなら、0 始まりの UTF-16 コード単位オフセットが候補になります。
 
-### Lexer
+位置情報があれば、エラー箇所のハイライト、構文ノードの選択、ツールチップ、定義元と参照先の移動などを実現できます。
 
-The lexer converts source text into tokens. It should preserve enough information to distinguish:
+### Lexer（字句解析器）
 
-- Numbers and text literals.
-- Identifiers and function names.
-- Cell and range references.
-- Sheet and workbook qualifiers.
-- Operators and punctuation.
-- Array constants.
-- Structured-reference syntax.
-- Whitespace when it may have syntactic meaning.
+Lexer は数式文字列をトークン列に変換します。少なくとも次の要素を区別できる情報を保持します。
 
-The lexer should not decide whether a function exists in a particular Excel version. Unknown function names can still be valid identifier tokens and function-call syntax.
+- 数値リテラルと文字列リテラル
+- 識別子と関数名
+- セル参照と範囲参照
+- シート名・ブック名による修飾
+- 演算子と区切り記号
+- 配列定数
+- 構造化参照
+- 構文上の意味を持つ可能性がある空白
 
-### Parser and AST
+特定の Excel バージョンにその関数が存在するかどうかを Lexer で判定してはいけません。未知の関数名でも、関数呼び出しとして構文的に正しい可能性があります。
 
-The parser converts tokens into structured syntax nodes. The AST should represent syntax, not the result of evaluating the formula.
+### Parser（構文解析器）と AST
 
-Potential node categories include:
+Parser はトークン列を構造化された構文ノードに変換します。AST は数式の構文を表すものであり、評価結果を表すものではありません。
 
-- Literal values.
-- Names and references.
-- Unary and binary expressions.
-- Function calls and argument lists.
-- Missing arguments.
-- Array constants.
-- Range and reference operators.
-- Parenthesized expressions.
-- `LET` and `LAMBDA` expressions.
+ノードの候補には次のようなものがあります。
 
-The exact node model should be decided while implementing the grammar, not over-designed in advance.
+- リテラル値
+- 名前と参照
+- 単項演算式・二項演算式
+- 関数呼び出しと引数列
+- 省略された引数
+- 配列定数
+- 範囲演算子・参照演算子
+- 括弧で囲まれた式
+- LET と LAMBDA の式
 
-### Diagnostics
+具体的なノード設計は、文法を実装しながら決めます。最初から過剰に設計しないようにします。
 
-Parsing should be able to report errors without crashing. A diagnostic should include:
+TypeScript では、例えば kind: "number" や kind: "binary" のような判別用フィールドを使い、複数種類のノードをユニオン型として表現できます。Parser が AST を生成し、後段の処理がノードの種類に応じて扱う設計と相性がよい仕組みです。
 
-- A stable diagnostic code.
-- A human-readable message.
-- A source span, when one can be determined.
-- A severity such as error or warning.
+### 診断
 
-Editor input is often incomplete while the user is typing. An unfinished formula should produce recoverable diagnostics rather than making the entire editor unusable.
+構文解析でエラーが発生しても、アプリケーション全体を停止させないようにします。診断情報には次を含めます。
 
-### Semantic analysis
+- 安定した診断コード
+- 人間が読めるメッセージ
+- 特定可能なら元の数式中の範囲
+- error / warning などの重大度
 
-Semantic analysis comes after parsing. It may eventually resolve names, understand `LET` scopes, track `LAMBDA` parameters, detect duplicate or unresolved names, and inspect function arity.
+ユーザーは入力途中の不完全な数式を編集します。未完成の式でも、回復可能な診断を返し、エディターを使い続けられるようにします。
 
-It should not be mixed into the lexer.
+### 意味解析
 
-## Editor integration
+意味解析は構文解析の後段に置きます。将来的には、名前解決、LET のスコープ、LAMBDA の引数、重複定義や未解決名、関数の引数個数などを調べます。
 
-CodeMirror 6 should be treated as an editor component. Exceler's formula core remains the authority for Excel syntax.
+これらを Lexer に混ぜないでください。
 
-The integration layer will need to decide how to expose token or AST information for:
+## エディターとの連携
 
-- Syntax highlighting.
-- Bracket and selection behavior.
-- Diagnostics and error underlines.
-- Folding nested expressions.
-- Completion and hover information.
+CodeMirror 6 はエディター部品として扱い、Excel の構文に関する正本は Exceler の数式処理系とします。
 
-A first implementation can reparse the current formula on change. Incremental parsing or worker-based execution should be introduced only after profiling demonstrates a need.
+解析結果や位置情報を、次の機能にどう渡すかを実装時に決めます。
 
-## Evaluation engine
+- 構文ハイライト
+- 括弧や選択範囲に関する機能
+- 診断表示とエラー箇所の装飾
+- 入れ子になった式の折り畳み
+- 補完とホバー情報
 
-Formula evaluation is a separate future subsystem. Parsing a formula successfully does not imply that Exceler can evaluate it.
+最初は数式の変更時に全体を再解析しても構いません。増分構文解析や Web Worker は、計測によって必要性が確認されてから導入します。
 
-An eventual evaluator would need explicit semantics for errors, arrays, references, coercions, omitted arguments, lazy evaluation, and Excel-version-dependent functions. None of those capabilities should be implied by the initial parser.
+CodeMirror には独自の構文木を作る Lezer という仕組みもあります。ただし、Exceler の AST と Lezer の構文木を二重に管理するかどうかは、ハイライト等との連携方法を確認してから決めます。最初から二つの文法定義を持つ必要はありません。
 
-## Design constraints
+## 評価エンジン
 
-- No server is required for the initial feature set.
-- Do not use UI components as the storage format for AST nodes.
-- Do not couple the parser to CodeMirror-specific classes.
-- Do not silently discard whitespace until its role in reference intersection is understood.
-- Preserve unknown function names and unfamiliar syntax in a recoverable way where possible.
-- Prefer small, independently testable modules over a single large parser implementation.
+数式の評価は、将来追加する場合でも独立したサブシステムにします。数式を正しく解析できたからといって、評価できるとは限りません。
+
+将来の評価器には、エラー、配列、参照、型変換、省略引数、遅延評価、Excel バージョンごとの関数などについて明確な意味論が必要です。初期のパーサーがこれらに対応していると誤解させないようにします。
+
+## 設計上の制約
+
+- 初期機能にサーバーは必要ない。
+- AST ノードの保存形式として UI コンポーネントを使わない。
+- Parser を CodeMirror 固有のクラスに依存させない。
+- 参照の共通部分を表す可能性があるため、空白を安易に捨てない。
+- 未知の関数名や未対応構文も、可能な範囲で情報を保持して回復可能にする。
+- 巨大な一つの Parser に集約せず、小さく独立してテストできる単位に分ける。
