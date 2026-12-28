@@ -40,18 +40,16 @@ $HeaderDir = $Header.Directory.FullName
 Write-Host "Copying Scintilla headers from $HeaderDir"
 Get-ChildItem -Path $HeaderDir -File | Copy-Item -Destination $Include -Force
 
-$LexerDll = Get-ChildItem -Path $SciTeExtract -Filter "SciLexer.dll" -File -Recurse |
-    Where-Object { $_.FullName -match "64|x64" } |
+$ScintillaDll = Get-ChildItem -Path $SciTeExtract -File -Recurse |
+    Where-Object { $_.Name -in @("Scintilla.dll", "SciLexer.dll") } |
     Select-Object -First 1
-if (-not $LexerDll) {
-    $LexerDll = Get-ChildItem -Path $SciTeExtract -Filter "SciLexer.dll" -File -Recurse | Select-Object -First 1
+if (-not $ScintillaDll) {
+    throw "Neither Scintilla.dll nor SciLexer.dll was found in the downloaded SciTE package."
 }
-if (-not $LexerDll) {
-    throw "SciLexer.dll was not found in the downloaded SciTE package."
-}
-Copy-Item -Path $LexerDll.FullName -Destination (Join-Path $Bin "SciLexer.dll") -Force
+
+Copy-Item -Path $ScintillaDll.FullName -Destination (Join-Path $Bin $ScintillaDll.Name) -Force
 
 Write-Host "Prepared Scintilla $ScintillaVersion."
 Write-Host "Headers: $Include"
-Write-Host "DLL:     $(Join-Path $Bin 'SciLexer.dll')"
+Write-Host "DLL:     $(Join-Path $Bin $ScintillaDll.Name)"
 Write-Host "Build from an x64 Developer PowerShell for VS 2022."
