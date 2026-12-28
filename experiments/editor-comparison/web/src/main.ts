@@ -326,13 +326,13 @@ function makeCodeMirror(): Adapter {
     setWrap: (enabled) => view.dispatch({
       effects: wrapping.reconfigure(enabled ? EditorView.lineWrapping : [])
     }),
-    setDiagnostic: (diagnostic) => setDiagnostics(view, diagnostic ? [{
+    setDiagnostic: (diagnostic) => view.dispatch(setDiagnostics(view.state, diagnostic ? [{
       from: diagnostic.from,
       to: diagnostic.to,
       severity: "error",
       message: diagnostic.message,
       source: "Exceler Lab"
-    }] : []),
+    }] : [])),
     showCompletion: () => {
       view.focus();
       startCompletion(view);
