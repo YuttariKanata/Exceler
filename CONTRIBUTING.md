@@ -1,41 +1,41 @@
-# Contributing
+# コントリビューションガイド
 
-Thank you for your interest in Exceler.
+Exceler に関心を持っていただきありがとうございます。
 
-The project is currently in the planning stage. Discussion about the formula language, compatibility, and architecture is especially valuable.
+現在は企画・設計段階です。数式言語の仕様、Excel との互換性、アーキテクチャに関する議論が特に役立ちます。
 
-## Useful contributions
+## 歓迎する貢献
 
-- Minimal examples of Excel formula syntax that is easy to misinterpret.
-- Reproducible observations from a specified Excel version and locale.
-- Corrections to the documented grammar or operator behavior.
-- Reports of how existing Excel formula parsers handle a particular construct.
-- Suggestions for editor behavior and workflows for writing complex one-liners.
+- 解釈が難しい Excel 数式構文の最小例。
+- Excel のバージョンやロケールを明記した再現可能な調査結果。
+- 文法や演算子の挙動に関するドキュメントの修正。
+- 既存の Excel 数式パーサーが特定の構文をどう扱うかという報告。
+- 複雑なワンライナーを書くためのエディター機能やワークフローの提案。
 
-## Reporting a syntax edge case
+## 構文上の問題を報告するとき
 
-Please include as much of the following as possible:
+可能な範囲で、次の情報を含めてください。
 
-1. The smallest formula that demonstrates the behavior.
-2. The expected behavior or parse structure.
-3. The Excel version and locale.
-4. Whether you tested it in Excel or inferred it from documentation.
-5. A link to the source, if the example or observation came from another project or author.
+1. 挙動を再現できる最小の数式。
+2. 期待する挙動、または期待する構文木。
+3. Excel のバージョンとロケール。
+4. Excel で実際に検証したのか、公式資料から判断したのか。
+5. 他のプロジェクトや作者の資料を参考にした場合は、その出典へのリンク。
 
-Avoid posting large formulas without checking whether you have permission to redistribute them.
+再配布の許可を確認せずに、他人の大きな数式をそのままリポジトリへ掲載することは避けてください。
 
-## Implementation direction
+## 実装方針
 
-The current platform direction is a proposal documented in [ADR 0001](docs/decisions/0001-language-and-platform.md).
+現在の技術方針は、[ADR 0001](docs/decisions/0001-language-and-platform.md) に提案として記録しています。
 
-The intended ownership boundary is:
+現時点で想定している責務の分担は次のとおりです。
 
-- Exceler owns formula lexing, parsing, AST representation, diagnostics, and semantic analysis.
-- CodeMirror is used for text-editing infrastructure.
-- The initial application is browser-first and does not require a backend.
+- Exceler が数式の字句解析、構文解析、AST、診断、意味解析を担当する。
+- CodeMirror はテキスト編集の基盤として利用する。
+- 初期アプリケーションはブラウザーで動作させ、バックエンドを設けない。
 
-Please discuss substantial changes to this direction before building on top of them.
+この方針を大きく変更する場合は、実装を積み上げる前に議論してください。
 
-## License status
+## ライセンスについて
 
-A project license has not yet been selected. Until a license is added, do not assume that contributions or other repository contents may be reused, redistributed, or relicensed.
+プロジェクトのライセンスはまだ選定されていません。ライセンスが追加されるまでは、コントリビューションやリポジトリ内の内容を再利用・再配布・再ライセンスできると解釈しないでください。
