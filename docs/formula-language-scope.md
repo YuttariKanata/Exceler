@@ -1,124 +1,124 @@
-# Excel formula language scope
+# 数式言語の対応範囲
 
-> A working checklist for research and implementation. This is not a complete or normative specification of Excel.
+> 調査・実装のための作業チェックリストです。Excel の完全な規範文法ではありません。
 
-## Version and locale assumptions
+## 対象バージョンとロケール
 
-The initial target should be documented as a specific Excel formula dialect, rather than vaguely claiming support for "Excel".
+単に「Excel に対応」と曖昧に宣言するのではなく、対象とする数式方言を明記します。
 
-Proposed starting point:
+最初の対象案：
 
-- Microsoft 365 desktop Excel.
-- English function names and English-style formula separators.
-- A single formula entered for one cell, optionally including the leading `=`.
+- Microsoft 365 デスクトップ版 Excel
+- 英語の関数名と英語圏形式の数式区切り記号
+- 先頭の = を含んでも含まなくてもよい、1セル分の数式
 
-Locale-specific separators, localized function names, and differences among Excel versions should be tracked explicitly instead of being silently guessed.
+ロケール固有の区切り記号、ローカライズされた関数名、Excel のバージョン間の違いは、暗黙に推測せず明示的に記録します。
 
-## Syntax areas to investigate
+## 調査・実装する構文
 
-### Literals
+### リテラル
 
-- Integer and decimal numbers.
-- Scientific notation.
-- Text literals delimited by double quotes.
-- Escaped double quotes inside text literals.
-- Boolean literals.
-- Excel error literals such as `#N/A` and `#VALUE!`.
+- 整数・小数
+- 指数表記
+- ダブルクォートで囲まれた文字列
+- 文字列中のダブルクォートのエスケープ
+- 真偽値リテラル
+- #N/A、#VALUE! などの Excel エラー値
 
-### Names and calls
+### 名前と関数呼び出し
 
-- Bare names.
-- Function calls.
-- Nested function calls.
-- Unknown function names.
-- Missing arguments, including a missing final argument.
-- Names whose spelling overlaps with cell-reference syntax.
+- 単独の名前
+- 関数呼び出し
+- 入れ子になった関数呼び出し
+- 未知の関数名
+- 最後の引数を含む引数の省略
+- セル参照と見た目が紛らわしい名前
 
-### Operators
+### 演算子
 
-- Arithmetic operators.
-- Comparison operators.
-- Text concatenation (`&`).
-- Unary plus and minus.
-- Percent.
-- Parentheses and precedence.
+- 算術演算子
+- 比較演算子
+- 文字列結合演算子（&）
+- 単項の正負演算子
+- パーセント
+- 括弧と演算子の優先順位
 
-The precedence and associativity rules must be based on observed Excel behavior and official documentation, not assumed from a general-purpose programming language.
+優先順位と結合規則は、一般的なプログラミング言語の慣習から推測せず、公式資料と実際の Excel の挙動に基づいて決めます。
 
-### References
+### 参照
 
-- A1-style cell references.
-- Absolute and mixed references (such as `$A$1`, `A$1`, and `$A1`).
-- Sheet-qualified references.
-- Quoted sheet names.
-- Workbook-qualified and external references.
-- Ranges using `:`.
-- Reference intersection using whitespace.
-- Reference union using `,`.
-- Implicit intersection using `@`.
-- Spill-range references using `#`.
+- A1 形式のセル参照
+- 絶対参照・複合参照（$A$1、A$1、$A1 など）
+- シート名で修飾された参照
+- 引用符で囲まれたシート名
+- ブック名・外部ブックで修飾された参照
+- : による範囲
+- 空白による参照の共通部分
+- , による参照の結合
+- @ による暗黙的な共通部分
+- # によるスピル範囲参照
 
-Reference syntax is one of the most important areas to get right. In particular, commas and whitespace have context-dependent meanings: they can act as argument separators, reference operators, or ordinary formatting whitespace depending on where they occur.
+参照構文は特に重要です。カンマと空白は文脈依存であり、引数区切り・参照演算子・単なる書式上の空白のいずれにもなり得ます。
 
-### Arrays
+### 配列
 
-- Array constants.
-- Row and column separators.
-- Nested array-producing function calls.
-- Dynamic-array results and spill references.
+- 配列定数
+- 行区切りと列区切り
+- 配列を返す関数の入れ子
+- 動的配列の結果とスピル範囲参照
 
-Array separators can be locale-dependent. This must be part of the dialect definition.
+配列の区切り記号はロケールに依存する場合があります。対象とする数式方言の一部として扱います。
 
-### Structured references
+### 構造化参照
 
-- Table names.
-- Column specifiers.
-- Current-row references.
-- Special item specifiers.
-- Escaped or nested bracket syntax where applicable.
+- テーブル名
+- 列指定子
+- 同じ行を表す参照
+- 特殊な項目指定子
+- 必要に応じたエスケープや入れ子の角括弧構文
 
-### Modern formula constructs
+### 新しい数式構文・関数
 
-- `LET` bindings and scope.
-- `LAMBDA` parameters and body.
-- Immediate invocation of a LAMBDA expression.
-- Recursive LAMBDA calls.
-- Dynamic-array functions such as `SEQUENCE`, `FILTER`, `MAP`, `REDUCE`, and `SCAN`.
+- LET の束縛とスコープ
+- LAMBDA の引数と本体
+- LAMBDA 式の即時呼び出し
+- 再帰的な LAMBDA 呼び出し
+- SEQUENCE、FILTER、MAP、REDUCE、SCAN などの動的配列関数
 
-These functions may initially be parsed as ordinary function calls. Their special binding or semantic rules can be added in the semantic-analysis layer.
+これらの関数は、最初は通常の関数呼び出しとして構文解析しても構いません。束縛やスコープなどの特別な規則は、意味解析の段階で追加できます。
 
-## Important distinctions
+## 混同してはいけないもの
 
-The parser must not conflate:
+Parser は次のものを区別します。
 
-- A missing argument with an empty text literal.
-- An empty text literal with a blank cell reference.
-- A name with a function call.
-- A syntactically valid unknown function with an invalid formula.
-- A range/reference expression with an ordinary arithmetic expression.
-- Parsing with evaluating.
+- 省略された引数と空文字列リテラル
+- 空文字列リテラルと空白セルへの参照
+- 単独の名前と関数呼び出し
+- 構文的に正しい未知の関数と、構文が不正な数式
+- 範囲・参照式と通常の算術式
+- 構文解析と数式の評価
 
-## Initial test-case policy
+## 初期テストケースの方針
 
-Every discovered edge case should become a minimal, named test fixture.
+発見したエッジケースは、最小の名前付きテストケースとして追加します。
 
-A useful fixture should record:
+各テストケースには、可能な範囲で次の情報を記録します。
 
-- Formula text.
-- Expected parse result or expected diagnostic.
-- Excel version and locale used for verification, when known.
-- A source link or author attribution if the example came from a public write-up.
-- Whether the behavior is officially documented, empirically verified, or still uncertain.
+- 数式文字列
+- 期待する解析結果または診断
+- 検証した Excel のバージョンとロケール
+- 公開記事などが出典なら、そのリンクや作者名
+- 公式資料で確認済みか、実機検証済みか、未確認か
 
-Do not copy large community formulas into the repository without checking their licenses and obtaining permission where needed. Prefer small original examples that isolate one syntax feature.
+ライセンスを確認せずに、他者の大きな数式をそのまま転載しないでください。特定の構文だけを検証する独立した小さな例を優先します。
 
-## Open questions
+## 未解決の論点
 
-- Exact operator precedence and associativity.
-- Whitespace handling around reference-intersection expressions.
-- How to distinguish names from cell references in ambiguous cases.
-- External workbook and 3-D reference grammar.
-- Structured-reference escaping rules.
-- Locale-dependent list and array separators.
-- Error-tolerant parsing strategy for incomplete editor input.
-- Which compatibility differences between Excel versions matter to the target audience.
+- 演算子の正確な優先順位と結合規則
+- 参照の共通部分を含む式の空白処理
+- 名前とセル参照が曖昧な場合の区別
+- 外部ブック参照と 3-D 参照の文法
+- 構造化参照のエスケープ規則
+- ロケール依存のリスト区切り・配列区切り
+- 入力途中の不完全な数式から回復する方法
+- 対象とする Excel バージョン間で重要な互換性の違い
