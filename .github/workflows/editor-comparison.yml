@@ -16,10 +16,26 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Check out experiment branch
-        uses: actions/checkout@v4
-        with:
-          ref: experiment/editor-comparison
+      - name: Download experiment source archive
+        shell: pwsh
+        run: |
+          $archivePath = Join-Path $env:RUNNER_TEMP "exceler-editor-comparison.zip"
+          $extractPath = Join-Path $env:RUNNER_TEMP "exceler-editor-comparison-source"
+          $sourceUrl = "https://api.github.com/repos/YuttariKanata/Exceler/zipball/refs/heads/experiment/editor-comparison"
+
+          Invoke-WebRequest -Uri $sourceUrl -Headers @{ "User-Agent" = "Exceler-Editor-Comparison-CI"; "Accept" = "application/vnd.github+json" } -OutFile $archivePath
+          if (Test-Path $extractPath) {
+            Remove-Item $extractPath -Recurse -Force
+          }
+          New-Item -ItemType Directory -Path $extractPath | Out-Null
+          Expand-Archive -Path $archivePath -DestinationPath $extractPath -Force
+
+          $sourceDirectory = Get-ChildItem -Path $extractPath -Directory | Select-Object -First 1
+          if (-not $sourceDirectory) {
+            throw "The GitHub source archive did not contain a repository directory."
+          }
+          Get-ChildItem -Path $sourceDirectory.FullName -Force |
+            Copy-Item -Destination $env:GITHUB_WORKSPACE -Recurse -Force
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
