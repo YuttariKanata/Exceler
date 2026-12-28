@@ -346,9 +346,12 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
 } // namespace
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
-    g_scintillaModule = LoadLibraryW(L"SciLexer.dll");
+    g_scintillaModule = LoadLibraryW(L"Scintilla.dll");
     if (!g_scintillaModule) {
-        MessageBoxW(nullptr, L"SciLexer.dll が見つかりません。prepare.ps1 を実行してください。",
+        g_scintillaModule = LoadLibraryW(L"SciLexer.dll");
+    }
+    if (!g_scintillaModule) {
+        MessageBoxW(nullptr, L"Scintilla.dll / SciLexer.dll が見つかりません。prepare.ps1 を実行してください。",
             L"Scintilla DLL missing", MB_ICONERROR | MB_OK);
         return 1;
     }
