@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -25,7 +26,6 @@ constexpr int STYLE_FORMULA_NUMBER = 2;
 constexpr int STYLE_FORMULA_STRING = 3;
 constexpr int STYLE_FORMULA_REFERENCE = 4;
 
-HWND g_main = nullptr;
 HWND g_editor = nullptr;
 HWND g_status = nullptr;
 HMODULE g_scintillaModule = nullptr;
@@ -197,7 +197,8 @@ void LoadFixture(size_t bytes, bool broken = false) {
     SendEditor(SCI_GOTOPOS, 0, 0);
     ClearDiagnostic();
     g_diagnosticEnabled = false;
-    SetWindowTextW(g_status, L"Loaded " + std::to_wstring(text.size()) + L" UTF-8 bytes");
+    const std::wstring status = L"Loaded " + std::to_wstring(text.size()) + L" UTF-8 bytes";
+    SetWindowTextW(g_status, status.c_str());
 }
 
 void UpdateLayout(HWND window) {
@@ -263,7 +264,7 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
         SendEditor(SCI_STYLESETFORE, STYLE_DEFAULT, RGB(220, 226, 235));
         SendEditor(SCI_STYLESETBACK, STYLE_DEFAULT, RGB(13, 17, 23));
         SendEditor(SCI_STYLECLEARALL, 0, 0);
-        SendEditor(SCI_SETCARETFORE, 0, RGB(230, 237, 243));
+        SendEditor(SCI_SETCARETFORE, RGB(230, 237, 243), 0);
         SendEditor(SCI_SETSELFORE, 1, RGB(255, 255, 255));
         SendEditor(SCI_SETSELBACK, 1, RGB(38, 79, 120));
 
@@ -371,7 +372,6 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
         nullptr, nullptr, instance, nullptr);
     if (!window) return 3;
 
-    g_main = window;
     ShowWindow(window, showCommand);
     UpdateWindow(window);
 
