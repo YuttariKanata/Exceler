@@ -11,7 +11,7 @@ Web版はCodeMirrorとMonacoを同じページで切り替えて試します。�
 
 ## Web版（CodeMirror / Monaco）
 
-Node.js 22以降を推奨します。PowerShellで次を実行してください。
+Node.js 22.12以降が必要です。PowerShellで次を実行してください。
 
     cd experiments/editor-comparison/web
     npm install
@@ -35,7 +35,7 @@ Developer PowerShell for VS 2022で実行：
     .\build.ps1
     .\run.ps1
 
-prepare.ps1はScintilla 5.7.0のソースヘッダーと、SciTE 5.7.0配布物に含まれるSciLexer.dllを公式サイトから取得します。バイナリはリポジトリにコミットしません。Scintilla 5.7.0はC++20を要求し、MSVC 2022をサポート対象としています（公式履歴：https://www.scintilla.org/ScintillaHistory.html）。
+prepare.ps1はScintilla 5.7.0のソースヘッダーと、SciTE 5.7.0配布物に含まれるScintilla.dll（環境によってはSciLexer.dll）を公式サイトから取得します。バイナリはリポジトリにコミットしません。Scintilla 5.7.0はC++20を要求し、MSVC 2022をサポート対象としています（公式履歴：https://www.scintilla.org/ScintillaHistory.html）。
 
 ## 比較上の注意
 
@@ -44,3 +44,5 @@ Web版とネイティブ版は実行環境が異なるため、数値だけで�
 この実験のハイライト・括弧診断は簡易デモであり、Excelの正式なLexer/Parserではありません。数式文法の正しさを評価するものではありません。
 
 結果は results/template.md に記録してください。
+
+Monaco 0.58.0にはnpm auditが検出するDOMPurify関連アドバイザリがあります。詳細と制約は [Web版README](web/README.md) を確認してください。この実験版は本体製品へ組み込むためのものではありません。
