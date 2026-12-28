@@ -1,6 +1,6 @@
 # Web editor comparison
 
-PowerShell:
+Node.js 22.12 or newer is required by the pinned Vite 8 toolchain. PowerShell:
 
     npm install
     npm run dev
