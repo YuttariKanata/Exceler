@@ -50,6 +50,16 @@ jobs:
         run: npm run build
         working-directory: experiments/editor-comparison/web
 
+      - name: Report dependency advisories
+        shell: pwsh
+        run: |
+          npm audit --json | Out-File -FilePath audit.json -Encoding utf8
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "npm audit reported advisories; details follow."
+            Get-Content audit.json -Raw | Write-Host
+          }
+        working-directory: experiments/editor-comparison/web
+
       - name: Configure MSVC x64 environment
         uses: ilammy/msvc-dev-cmd@v1
         with:
