@@ -11,8 +11,8 @@ if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
 if (-not (Test-Path (Join-Path $Include "Scintilla.h"))) {
     throw "Scintilla headers are missing. Run .\prepare.ps1 first."
 }
-if (-not (Test-Path (Join-Path $Bin "SciLexer.dll"))) {
-    throw "SciLexer.dll is missing. Run .\prepare.ps1 first."
+if (-not ((Test-Path (Join-Path $Bin "Scintilla.dll")) -or (Test-Path (Join-Path $Bin "SciLexer.dll")))) {
+    throw "Scintilla.dll / SciLexer.dll is missing. Run .\prepare.ps1 first."
 }
 
 New-Item -ItemType Directory -Force -Path $Bin | Out-Null
