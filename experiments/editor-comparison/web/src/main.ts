@@ -16,6 +16,7 @@ type Adapter = {
   getCursor(): number;
   getSelection(): { from: number; to: number };
   setText(text: string): void;
+  setCursor(position: number): void;
   setWrap(enabled: boolean): void;
   setDiagnostic(diagnostic: Diagnostic): void;
   showCompletion(): void;
@@ -260,7 +261,7 @@ function makeCodeMirror(): Adapter {
         tokenLanguage,
         completion,
         lintGutter(),
-        wrapping.of([]),
+        wrapping.of(wrap ? EditorView.lineWrapping : []),
         EditorView.updateListener.of((update) => {
           if (update.docChanged || update.selectionSet) scheduleReadouts();
           if (update.docChanged && diagnosticsEnabled) scheduleDiagnostic();
@@ -279,6 +280,10 @@ function makeCodeMirror(): Adapter {
     setText: (text) => {
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
       view.focus();
+    },
+    setCursor: (position) => {
+      const target = Math.max(0, Math.min(position, view.state.doc.length));
+      view.dispatch({ selection: { anchor: target } });
     },
     setWrap: (enabled) => view.dispatch({
       effects: wrapping.reconfigure(enabled ? EditorView.lineWrapping : [])
@@ -394,6 +399,11 @@ function makeMonaco(): Adapter {
       editor.setValue(text);
       editor.focus();
     },
+    setCursor: (position) => {
+      if (!model) return;
+      const target = Math.max(0, Math.min(position, model.getValueLength()));
+      editor.setPosition(model.getPositionAt(target));
+    },
     setWrap: (enabled) => editor.updateOptions({ wordWrap: enabled ? "on" : "off" }),
     setDiagnostic: (diagnostic) => {
       if (!model) return;
@@ -421,6 +431,8 @@ function makeMonaco(): Adapter {
 }
 
 function mount(next: Engine): void {
+  const previousText = adapter?.getText() ?? null;
+  const previousCursor = adapter?.getCursor() ?? 0;
   adapter?.destroy();
   adapter = null;
   editorHost.replaceChildren();
@@ -439,10 +451,16 @@ function mount(next: Engine): void {
     adapter = makeCodeMirror();
   }
 
+  if (previousText !== null) {
+    adapter.setText(previousText);
+    adapter.setCursor(previousCursor);
+  }
+
   element<HTMLElement>("engine-name").textContent = next === "monaco" ? "Monaco Editor" : "CodeMirror 6";
   element<HTMLElement>("editor-hint").textContent = "Ctrl+Space: 補完 · Ctrl+F: 検索";
   scheduleReadouts();
-  statusDiagnostic.textContent = diagnosticsEnabled ? "診断: 未実行" : "診断: OFF";
+  if (diagnosticsEnabled) scheduleDiagnostic();
+  else statusDiagnostic.textContent = "診断: OFF";
 }
 
 element<HTMLButtonElement>("load").addEventListener("click", () => {
