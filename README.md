@@ -1,58 +1,61 @@
 # Exceler
 
-An editor and language toolkit for Excel formulas, with a focus on complex Excel one-liners.
+Excel の数式を編集・解析するためのエディター／言語ツールキット。特に、複雑な Excel ワンライナーを扱いやすくすることを目指します。
 
-> **Project status: planning.** The repository currently contains design documents only. No implementation or compatibility claims are made yet.
+> **開発状況：企画・設計段階です。** 現在のリポジトリには設計資料のみがあり、実装や互換性についての主張はまだありません。
 
-## Vision
+*English summary: Exceler is an editor and language toolkit for complex Excel formulas and one-liners.*
 
-Excel formulas can be much more than short calculations. With functions such as `LET`, `LAMBDA`, `REDUCE`, `SCAN`, and dynamic-array functions, a single cell can contain a substantial program.
+## 目標
 
-Exceler aims to make those formulas easier to write, inspect, understand, and eventually analyze.
+Excel の数式は、単純な計算だけではありません。LET、LAMBDA、REDUCE、SCAN、動的配列関数などを組み合わせることで、1つのセルに相当量のプログラムを書くことができます。
 
-The initial focus is the **formula language**, not reimplementing the Excel spreadsheet application.
+Exceler は、そのような数式を**書く・読む・調べる・解析する**ための開発環境を目指します。
 
-## Initial scope
+最初に取り組むのは **Excel の数式言語**です。Excel の表計算アプリケーション全体を再実装することは目標にしません。
 
-The first milestones are intended to cover:
+## 初期目標
 
-- Tokenizing Excel formula text.
-- Parsing formulas into an abstract syntax tree (AST).
-- Preserving source locations for diagnostics and editor features.
-- Supporting nested function calls, operators, references, arrays, `LET`, and `LAMBDA`.
-- Providing an editor experience with syntax highlighting and useful diagnostics.
+まずは次の機能を実現します。
 
-Formula evaluation and workbook recalculation are explicitly out of scope for the initial milestones.
+- Excel 数式をトークン列に分解する（字句解析）。
+- 数式を抽象構文木（AST）に変換する（構文解析）。
+- エラー表示やエディター機能のため、元の数式中の位置情報を保持する。
+- 入れ子になった関数呼び出し、演算子、セル参照、配列、LET、LAMBDA などを扱う。
+- 構文ハイライトや診断表示を備えた編集画面を作る。
 
-## Proposed technology direction
+数式の評価やワークブック全体の再計算は、初期段階の対象外です。
 
-See [ADR 0001: Language and application platform](docs/decisions/0001-language-and-platform.md).
+## 技術方針（提案）
 
-The current proposal is:
+[ADR 0001：言語とアプリケーション基盤](docs/decisions/0001-language-and-platform.md) に理由と代替案を記録しています。
 
-- **TypeScript** for application and formula-language code.
-- **Vite** for local development and production builds.
-- **CodeMirror 6** as the text-editing component.
-- **Browser-first application**, with PWA support considered after the basic editor works.
+現時点での提案は次のとおりです。
 
-The Exceler lexer, parser, AST, and diagnostics are intended to be project-owned code. CodeMirror is an editor component, not a substitute for Exceler's formula parser.
+- アプリケーションと数式解析の両方に **TypeScript** を使う。
+- 開発・ビルド環境に **Vite** を使う。
+- テキストエディター部品として **CodeMirror 6** を使う。
+- 最初はブラウザーで動作するアプリケーションとして作り、必要になった段階で PWA 化を検討する。
 
-This direction is a proposal, not a claim that the implementation has started.
+Exceler 自身が Lexer、Parser、AST、診断機能を実装します。CodeMirror はテキスト編集の基盤であり、Exceler 独自の数式パーサーの代わりではありません。
 
-## Documentation
+これはあくまで設計上の提案であり、実装済みという意味ではありません。
 
-- [Architecture](docs/architecture.md)
-- [Formula language scope](docs/formula-language-scope.md)
-- [References and research sources](docs/references.md)
-- [Contributing](CONTRIBUTING.md)
+## ドキュメント
 
-## Non-goals for the initial project
+- [アーキテクチャ](docs/architecture.md)
+- [数式言語の対応範囲](docs/formula-language-scope.md)
+- [参考資料・調査先](docs/references.md)
+- [コントリビューションガイド](CONTRIBUTING.md)
+- [ADR 0001：言語とアプリケーション基盤](docs/decisions/0001-language-and-platform.md)
 
-- Recreating the Excel grid, workbook UI, or full spreadsheet application.
-- Reimplementing the complete Excel calculation engine.
-- Supporting VBA or macro execution.
-- Claiming compatibility with every Excel version, locale, or formula feature before it has been tested.
+## 初期段階で対象にしないこと
 
-## License
+- Excel のセルグリッド、ワークブック UI、表計算アプリケーション全体の再現。
+- Excel の計算エンジン全体の再実装。
+- VBA やマクロの実行。
+- 十分な検証なしに、すべての Excel バージョン・ロケール・数式機能への対応を主張すること。
 
-No license has been selected yet. Until one is added, do not assume that the repository grants permission to reuse or redistribute its contents.
+## ライセンス
+
+現時点ではプロジェクトのライセンスを選定していません。ライセンスが追加されるまでは、リポジトリ内の内容を再利用・再配布できると解釈しないでください。
