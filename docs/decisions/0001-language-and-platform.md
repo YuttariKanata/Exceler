@@ -1,86 +1,115 @@
-# ADR 0001: Language and application platform
+# ADR 0001：言語とアプリケーション基盤
 
-- **Status:** Proposed
-- **Date:** 2026-12-28
-- **Decision owner:** Project maintainer
+- **状態：** 提案
+- **日付：** 2026-12-28
+- **決定者：** プロジェクトメンテナー
 
-## Context
+## 背景
 
-Exceler is intended to be an editor for complex Excel formulas. Its early features are expected to be local operations:
+Exceler は、複雑な Excel 数式を編集するためのアプリケーションです。初期に必要となる機能は、主にローカルで完結します。
 
-- Editing formula text.
-- Lexing and parsing formulas.
-- Building and inspecting an AST.
-- Showing syntax and semantic diagnostics.
-- Later, offering formatting, completion, navigation, and static analysis.
+- 数式文字列の編集
+- 数式の字句解析・構文解析
+- AST の生成と表示
+- 構文・意味上の診断
+- 将来的な整形、補完、定義ジャンプ、静的解析
 
-These features do not require a server or a separate backend process. The project should also avoid an architecture in which the formula engine and UI are written in different languages and must communicate through a custom bridge.
+これらの機能にサーバーや別プロセスのバックエンドは必要ありません。また、数式処理系と UI を異なる言語で書き、独自の通信機構で接続する構成は、初期段階では避けたいです。
 
-The editor itself is a significant component. Writing a complete text editor from scratch would distract from the Excel formula language, which is the part Exceler should own.
+一方、テキストエディター自体を一から作るのは大きな仕事です。Exceler が独自に作るべきなのは Excel の数式言語を扱う部分であり、一般的なテキスト編集機能ではありません。
 
-## Proposed decision
+## 提案する方針
 
-Start as a **browser-first TypeScript application**.
+**TypeScript を使ったブラウザーベースのアプリケーション**として開発を始めます。
 
-| Concern | Proposal |
-| --- | --- |
-| Main language | TypeScript |
-| Development/build tool | Vite |
-| Text editor component | CodeMirror 6 |
-| Initial runtime | Browser |
-| Backend | None |
-| Desktop packaging | Reconsider only when a concrete native requirement exists |
-| PWA | Consider after the browser application is useful |
+| 項目 | 提案 |
+|---|---|
+| 主な言語 | TypeScript |
+| 開発・ビルド環境 | Vite |
+| テキストエディター部品 | CodeMirror 6 |
+| 初期実行環境 | ブラウザー |
+| バックエンド | なし |
+| デスクトップアプリ化 | 具体的なネイティブ要件が出た段階で再検討 |
+| PWA | ブラウザー版が使える状態になってから検討 |
 
-The application, formula parser, AST, and diagnostics should all be TypeScript code in one application. The initial implementation should not introduce a server, Rust backend, or Electron main process.
+アプリケーション、数式パーサー、AST、診断機能をすべて同じ TypeScript プロジェクトで実装します。初期段階ではサーバー、Rust バックエンド、Electron の Main プロセスを導入しません。
 
-CodeMirror should provide text-editing infrastructure (selection, undo history, keyboard behavior, line handling, and editor extensions). The Exceler project should own the Excel formula lexer, parser, AST, diagnostics, and semantic analysis.
+CodeMirror は、選択範囲、Undo/Redo、キーボード操作、行編集などのテキスト編集基盤を担当します。Excel の Lexer、Parser、AST、診断、意味解析は Exceler 自身が実装します。
 
-## Why this fits the project
+## なぜ TypeScript なのか
 
-1. **One language end to end.** Formula parsing and UI logic can call each other directly as TypeScript functions.
-2. **No application IPC.** In the initial design there are no main/renderer processes and no frontend/backend bridge.
-3. **A mature editor component.** CodeMirror provides editing features that are expensive to reproduce correctly.
-4. **A gradual deployment path.** The same browser application can later be made installable as a PWA. A desktop wrapper can be evaluated without rewriting the formula engine.
-5. **The interesting work stays in Exceler.** The project can concentrate on Excel's grammar and formula tooling rather than window management.
+TypeScript は、構文解析に特化した言語ではありません。Rust、OCaml、Haskell などの言語と比べると、代数的データ型やパターンマッチを言語機能として備えているわけでもありません。
 
-## Alternatives considered
+それでも、今回の用途には十分適しています。特に AST を表現する際に、判別可能なユニオン型（discriminated union）が役立ちます。
+
+例えば、構文ノードを次のような型の和として表現できます。
+
+- 数値リテラル
+- 文字列リテラル
+- 名前参照
+- 単項演算式
+- 二項演算式
+- 関数呼び出し
+
+各ノードに kind という判別フィールドを持たせると、switch (node.kind) の各分岐で TypeScript がノードの種類を絞り込み、その種類に存在するプロパティだけを扱えるようになります。
+
+また、アプリケーション UI と Parser を同じ言語で実装できるため、AST や診断情報を関数の戻り値として直接受け渡せます。言語間のシリアライズや独自の IPC は不要です。
+
+ただし、TypeScript の型情報は実行時には基本的に消去されます。外部から受け取ったデータの検証を型注釈だけに任せることはできません。また、TypeScript が構文解析アルゴリズムを自動的に提供してくれるわけでもありません。
+
+Parser は再帰下降構文解析や Pratt Parser などを自分たちで実装します。Excel 文法の難しさは言語選択では解消されません。
+
+## この構成を選ぶ理由
+
+1. **アプリ全体を一つの言語で書ける。** 数式解析と UI は通常の TypeScript の関数・データ構造で接続できる。
+2. **初期段階で IPC が不要。** Main / Renderer やフロントエンド / バックエンドのプロセス境界を設けない。
+3. **既存のエディター基盤を利用できる。** 正しく実装するのが大変な一般的な編集機能を CodeMirror に任せられる。
+4. **後から配布形態を変更できる。** 同じ数式処理系を再利用して PWA やデスクトップアプリに展開する余地がある。
+5. **Exceler 独自の仕事に集中できる。** ウィンドウ管理ではなく、Excel の文法と数式開発環境に時間を使える。
+
+## 検討した代替案
 
 ### Electron
 
-Electron can use TypeScript/JavaScript for both its main and renderer processes, so it does not require two different programming languages. However, it still has a multi-process architecture. Calls from the UI to native functionality commonly cross an IPC boundary.
+Electron は Main と Renderer の両方を TypeScript / JavaScript で実装できるため、必ずしも異なるプログラミング言語を使う必要はありません。ただし、複数プロセスの構成は残り、UI からネイティブ機能を呼ぶ際などには IPC が必要になります。
 
-Electron remains a reasonable later option if Exceler needs desktop-specific capabilities that a browser/PWA cannot provide. It is not needed to start implementing the formula editor.
+ブラウザーや PWA では満たせないデスクトップ固有の要件が明確になれば、将来の選択肢として再検討します。数式エディターの開発を始める段階では必要ありません。
 
 ### Tauri
 
-Tauri combines a web frontend with an application core that is primarily Rust. It can produce compact desktop applications, but it introduces a frontend-to-core message boundary and another language. That is contrary to the current goal of keeping the first version conceptually simple.
+Tauri は Web フロントエンドと、主に Rust で書くアプリケーションコアを組み合わせます。軽量なデスクトップアプリを作れますが、フロントエンドとコアのメッセージ境界、およびもう一つの言語が導入されます。
 
-### Native C# desktop application
+初期段階の構成を単純にしたいという目的には合いません。
 
-A C# desktop application (for example, using Avalonia or WPF) is a credible alternative if Windows-native desktop distribution becomes a firm requirement. It would avoid a JavaScript/Rust split, but it changes the UI and editor-component choices. This should be reconsidered before, not after, a strong desktop-only requirement emerges.
+### C# によるデスクトップアプリ
 
-## Consequences and trade-offs
+Windows デスクトップへの配布が必須になった場合、Avalonia や WPF を使った C# アプリケーションも有力です。JavaScript と Rust の二言語構成を避けられますが、UI やエディター部品の選択が変わります。
 
-- Browser APIs and browser security rules define what the first version can do.
-- Native OS integration, global shortcuts, and unrestricted filesystem access are not assumed.
-- The application should keep its formula-language core independent from browser UI details, so it can be reused in a desktop shell later.
-- CodeMirror has its own editor-facing parsing and highlighting APIs. The project must choose deliberately how its parser results are exposed to the editor; it should not create two competing definitions of Excel syntax without a reason.
-- Vite transpiles TypeScript, but type-checking should be run separately in development/CI.
+デスクトップ限定の要件が強くなった段階で、早めに再検討すべき選択肢です。
 
-## Revisit this decision when
+## トレードオフと注意点
 
-- Exceler must access arbitrary local files or OS facilities beyond supported browser APIs.
-- A desktop installer is a hard release requirement.
-- The browser runtime becomes a measurable performance or compatibility limitation.
-- A maintainer has a concrete reason to prefer a native C# application.
+- 初期版で利用できる機能は、ブラウザー API とブラウザーのセキュリティ制約に従う。
+- ネイティブ OS 連携、グローバルショートカット、任意のファイルシステムへのアクセスは前提にしない。
+- 数式処理系はブラウザー UI の詳細に依存させず、将来デスクトップの殻に載せ替えられるようにする。
+- CodeMirror にはエディター向けの解析・ハイライト機構がある。Exceler の Parser とどう連携するかを意識して設計し、理由なく二つの文法定義を持たない。
+- Vite は TypeScript の変換を行うが、型検査は別途実行する。開発・CI では型検査を忘れない。
 
-## References
+## この決定を見直す条件
 
-- [Vite: Getting Started](https://vite.dev/guide/)
-- [CodeMirror: Extensible Code Editor](https://codemirror.net/)
-- [CodeMirror: Writing a Language Package](https://codemirror.net/examples/lang-package/)
-- [MDN: Making PWAs installable](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_Installable)
-- [Electron: Process Model](https://www.electronjs.org/docs/latest/tutorial/process-model)
-- [Electron: Inter-Process Communication](https://www.electronjs.org/docs/latest/tutorial/ipc)
-- [Tauri: Architecture](https://v2.tauri.app/concept/architecture/)
+- ブラウザー API では足りない任意のローカルファイル操作や OS 機能が必要になった。
+- デスクトップインストーラーでの配布が必須になった。
+- ブラウザー実行環境が性能・互換性上の測定可能な制約になった。
+- C# ネイティブアプリを選ぶ具体的な理由が生まれた。
+
+## 参考資料
+
+- [Vite：はじめに](https://vite.dev/guide/)
+- [CodeMirror：拡張可能なコードエディター](https://codemirror.net/)
+- [CodeMirror：言語パッケージの作成](https://codemirror.net/examples/lang-package/)
+- [TypeScript Handbook：Union Types](https://www.typescriptlang.org/docs/handbook/unions-and-intersections.html)
+- [TypeScript Handbook：Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)
+- [MDN：PWA をインストール可能にする](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_Installable)
+- [Electron：プロセスモデル](https://www.electronjs.org/docs/latest/tutorial/process-model)
+- [Electron：プロセス間通信](https://www.electronjs.org/docs/latest/tutorial/ipc)
+- [Tauri：アーキテクチャ](https://v2.tauri.app/concept/architecture/)
