@@ -156,7 +156,6 @@ let adapter: Adapter | null = null;
 let engine: Engine = "codemirror";
 let wrap = false;
 let diagnosticsEnabled = false;
-let currentDiagnostic: Diagnostic = null;
 let pendingInput = 0;
 let lastLatency: number | null = null;
 let metricsTimer = 0;
@@ -198,9 +197,9 @@ function scheduleReadouts(): void {
 
 function scheduleDiagnostic(): void {
   if (!adapter || !diagnosticsEnabled) return;
-  currentDiagnostic = findDiagnostic(adapter.getText());
-  adapter.setDiagnostic(currentDiagnostic);
-  if (!currentDiagnostic) {
+  const diagnostic = findDiagnostic(adapter.getText());
+  adapter.setDiagnostic(diagnostic);
+  if (!diagnostic) {
     statusDiagnostic.textContent = "診断: OK";
     diagnosticDetail.textContent = "括弧の対応に問題は見つかりませんでした。";
   } else {
