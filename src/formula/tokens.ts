@@ -20,7 +20,7 @@ export type TokenKind =
   | "number"
   | "string"
   | "boolean"
-  | "error"
+  | "error-literal"
   | "identifier"
   | "reference"
   | "operator"
