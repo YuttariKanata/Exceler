@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111827" />
+    <meta
+      name="description"
+      content="A dedicated editor for complex Excel formulas."
+    />
+    <title>Exceler</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">ƒx</span>
+          <div>
+            <h1>Exceler</h1>
+            <p>Excel Formula Workspace</p>
+          </div>
+        </div>
+        <div class="topbar-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Local editor</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <div class="workspace-heading">
+          <div>
+            <h2>Formula</h2>
+            <p>複雑な Excel 数式を編集するためのワークスペース</p>
+          </div>
+          <span class="engine-label">Monaco Editor</span>
+        </div>
+
+        <section
+          id="editor"
+          class="editor"
+          aria-label="Excel formula editor"
+        ></section>
+      </main>
+
+      <footer class="statusbar">
+        <span>Exceler · 初期プロトタイプ</span>
+        <span id="status">Initializing editor…</span>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

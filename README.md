@@ -1,72 +1,86 @@
 # Exceler
 
-Excel の数式を編集・解析するための専用エディター／言語ツールキット。特に、複雑な Excel ワンライナーを**快適かつ正確に編集できること**を目指します。
+Exceler は、複雑な Excel 数式・ワンライナーを快適かつ正確に編集・解析するための専用エディターです。
 
-> **開発状況：企画・設計段階です。** 現在のリポジトリには設計資料のみがあり、実装や互換性についての主張はまだありません。
+> **開発状況：初期実装開始。** Monaco Editor を使った編集画面の土台を作り、TypeScript と Excel 数式言語処理系を段階的に実装します。Excel の数式評価器や表計算アプリ全体を再実装する計画ではありません。
 
-*English summary: Exceler is a dedicated editor and language toolkit for editing and analyzing complex Excel formulas and one-liners.*
+## 採用する技術構成
 
-## 目標
+| 役割 | 採用技術 |
+|---|---|
+| 主な実装言語 | TypeScript |
+| コードエディター | Monaco Editor |
+| 開発サーバー・ビルド | Vite |
+| 初期実行環境 | Windows 上のブラウザー |
+| UI フレームワーク | 当面使用しない（素の DOM と TypeScript） |
+| バックエンド | 初期段階ではなし |
+| 数式処理系 | Exceler 独自実装 |
 
-Excel の数式は、単純な計算だけではありません。LET、LAMBDA、REDUCE、SCAN、動的配列関数などを組み合わせることで、1つのセルに相当量のプログラムを書くことができます。
+技術選定の詳細・制約・セキュリティ上の確認事項は [ADR 0003](docs/decisions/0003-typescript-monaco-vite.md) を参照してください。
 
-Exceler は、そのような数式を**書く・読む・調べる・解析する**ための開発環境を目指します。最優先事項は、利用者にとってコードエディターとして使いやすいことです。
+## 開発環境
 
-最初に取り組むのは **Excel の数式言語と、そのための編集体験**です。Excel の表計算アプリケーション全体を再実装することは目標にしません。
+- Windows 10 / 11
+- Node.js 22.12 以降
+- npm
+- Git
 
-## 技術選定の優先順位
+Vite 8 は Node.js 20.19 以降、または 22.12 以降を必要とします。Exceler では環境を揃えやすくするため Node.js 22.12 以降を推奨します。
 
-技術選定では、次の順序を守ります。
+## 起動方法
 
-1. **コードエディターとしての使いやすさ** — 入力、選択、移動、補完、診断表示、日本語 IME、長大な数式の編集などを重視します。
-2. **軽さと正確さ** — 同順位です。起動・常駐メモリ・入力応答・解析応答を測定し、同時に数式の保持・解析・位置表示の正しさを検証します。
-3. **開発のしやすさ** — 開発者の都合だけで利用者の編集体験や正確さを犠牲にしません。
-4. **Web アプリかデスクトップアプリか** — 配布形態は上記の条件を満たす構成を比較した後に選びます。
+リポジトリのルートで実行します。
 
-対象 OS は当面 Windows です。既存ライブラリの利用、自作、両者の組み合わせのいずれも許容します。自作を避けること自体は目的ではありませんが、既存実装で要求品質を満たせるなら、編集基盤の再発明に根拠なく着手しません。
+```powershell
+npm install
+npm run dev
+```
 
-## 初期目標
+表示されたローカル URL をブラウザーで開きます。通常は http://127.0.0.1:5173/ です。
 
-まずは次の機能を実現します。
+型検査と本番ビルド：
 
-- Excel 数式をトークン列に分解する（字句解析）。
-- 数式を抽象構文木（AST）に変換する（構文解析）。
-- エラー表示やエディター機能のため、元の数式中の位置情報を保持する。
-- 入れ子になった関数呼び出し、演算子、セル参照、配列、LET、LAMBDA などを扱う。
-- 日本語 IME を含む安定したテキスト編集を備えた編集画面を作る。
-- Exceler の解析結果に基づく構文ハイライト、補完、関数情報、診断表示を実現する。
+```powershell
+npm run typecheck
+npm run build
+```
 
-数式の評価やワークブック全体の再計算は、初期段階の対象外です。
+- `node_modules/` はローカルに生成される依存パッケージ置き場です。Git に追加しません。
+- `package-lock.json` は依存関係の再現性のため Git に追加します。
+- `dist/` はビルド生成物であり Git に追加しません。
 
-## 技術方針
+## 開発の進め方
 
-具体的な言語・GUI・エディター部品はまだ確定していません。候補と評価方法は次の文書に記録します。
+最初に作るのは編集画面です。現在の画面は Monaco Editor を起動してテキストを編集できる最小の土台であり、Excel 数式の構文ハイライト・補完・診断はまだ実装していません。
 
-- [ADR 0002：エディター優先の技術選定](docs/decisions/0002-editor-first-technical-selection.md)
-- [エディター要件と評価計画](docs/editor-requirements.md)
+数式処理系は UI から独立させ、次の順に実装します。
 
-CodeMirror 6、Monaco Editor、Scintilla、および編集基盤の自作を候補として比較します。Web／デスクトップの選択も保留します。
+1. TypeScript の基礎と開発環境に慣れる。
+2. Excel 数式の Lexer（字句解析）。
+3. Parser（構文解析）と AST（抽象構文木）。
+4. 構文・意味解析の診断。
+5. Monaco と Lexer / Parser を接続し、ハイライト・補完・引数情報・診断を表示する。
 
-Exceler 自身が Lexer、Parser、AST、意味解析、診断を実装します。エディター部品は編集操作・表示・入力を担い、Excel 数式の構文に関する正本にはしません。
+学習順序は [学習ガイド](docs/learning/README.md) に記載しています。最初の教材は [TypeScript はじめの一歩](docs/learning/01-typescript-first-steps.md) です。
 
-## ドキュメント
+## 重要な設計文書
 
 - [アーキテクチャ](docs/architecture.md)
-- [エディター要件と評価計画](docs/editor-requirements.md)
+- [エディター要件](docs/editor-requirements.md)
 - [数式言語の対応範囲](docs/formula-language-scope.md)
-- [参考資料・調査先](docs/references.md)
-- [コントリビューションガイド](CONTRIBUTING.md)
-- [ADR 0001：初期の言語・基盤提案（再評価済み）](docs/decisions/0001-language-and-platform.md)
-- [ADR 0002：エディター優先の技術選定](docs/decisions/0002-editor-first-technical-selection.md)
+- [参考資料](docs/references.md)
+- [ADR 0001：初期提案の記録](docs/decisions/0001-language-and-platform.md)
+- [ADR 0002：エディター比較方針](docs/decisions/0002-editor-first-technical-selection.md)
+- [ADR 0003：TypeScript + Monaco + Vite の採用](docs/decisions/0003-typescript-monaco-vite.md)
 
 ## 初期段階で対象にしないこと
 
-- Excel のセルグリッド、ワークブック UI、表計算アプリケーション全体の再現。
+- Excel のセルグリッドやワークブック UI の再実装。
 - Excel の計算エンジン全体の再実装。
 - VBA やマクロの実行。
-- 十分な検証なしに、すべての Excel バージョン・ロケール・数式機能への対応を主張すること。
-- 技術選定の比較検証前に、特定の GUI フレームワークや配布形態へ固定すること。
+- 初期段階からのサーバー・アカウント・クラウド同期。
+- 実機検証なしにすべての Excel バージョン・ロケールへの対応を主張すること。
 
 ## ライセンス
 
-現時点ではプロジェクトのライセンスを選定していません。ライセンスが追加されるまでは、リポジトリ内の内容を再利用・再配布できると解釈しないでください。
+プロジェクトのライセンスはまだ選定していません。ライセンスが追加されるまでは、リポジトリ内の内容を再利用・再配布できると解釈しないでください。
