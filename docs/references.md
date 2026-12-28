@@ -24,7 +24,7 @@
   - Windows、GTK、macOS 向けのソースコード編集コンポーネント。Windows 版は Windows Control として利用できる。
 - [Scintilla Documentation](https://www.scintilla.org/ScintillaDoc.html)
   - テキスト編集、Undo/Redo、UTF-8、IME、スタイリング、補完、Call Tips、折り畳みなどの API。
-- [Scintilla — Windows での利用方法](https://www.scintilla.org/ScintillaDoc.html#UsingScintilla)
+- [How to use the Scintilla Edit Control in Windows](https://www.scintilla.org/Steps.html)
   - Windows アプリケーションへの組み込み方法を調べる入口。
 - [Lexilla](https://www.scintilla.org/Lexilla.html)
   - Scintilla 5 系で分離された Lexer ライブラリ。Exceler 独自 Lexer との連携方法を確認する。
