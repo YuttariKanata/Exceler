@@ -1,11 +1,43 @@
-import { basicSetup, EditorView } from "codemirror";
-import { autocompletion, startCompletion } from "@codemirror/autocomplete";
-import { StreamLanguage } from "@codemirror/language";
-import { lintGutter, setDiagnostics } from "@codemirror/lint";
-import { Compartment, EditorState } from "@codemirror/state";
-import * as monaco from "monaco-editor";
-import EditorWorker from "monaco-editor/esm/vs/editor/editor.worker?worker";
 import "./style.css";
+
+type CodeMirrorModules = {
+  setup: typeof import("codemirror");
+  autocomplete: typeof import("@codemirror/autocomplete");
+  language: typeof import("@codemirror/language");
+  lint: typeof import("@codemirror/lint");
+  state: typeof import("@codemirror/state");
+};
+type MonacoApi = typeof import("monaco-editor");
+
+let codeMirrorModules: CodeMirrorModules | null = null;
+let monacoApi: MonacoApi | null = null;
+let monacoWorkerFactory: (() => Worker) | null = null;
+let mountGeneration = 0;
+let rememberedText: string | null = null;
+let rememberedCursor = 0;
+let initializationDurationMs = 0;
+
+async function loadCodeMirror(): Promise<void> {
+  if (codeMirrorModules) return;
+  const [setup, autocomplete, language, lint, state] = await Promise.all([
+    import("codemirror"),
+    import("@codemirror/autocomplete"),
+    import("@codemirror/language"),
+    import("@codemirror/lint"),
+    import("@codemirror/state")
+  ]);
+  codeMirrorModules = { setup, autocomplete, language, lint, state };
+}
+
+async function loadMonaco(): Promise<void> {
+  if (monacoApi && monacoWorkerFactory) return;
+  const [api, worker] = await Promise.all([
+    import("monaco-editor"),
+    import("monaco-editor/esm/vs/editor/editor.worker?worker")
+  ]);
+  monacoApi = api;
+  monacoWorkerFactory = () => new worker.default();
+}
 
 type Engine = "codemirror" | "monaco";
 type Diagnostic = { from: number; to: number; message: string } | null;
@@ -117,21 +149,6 @@ function percentile(values: number[], p: number): number | null {
   return sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)];
 }
 
-const tokenLanguage = StreamLanguage.define({
-  token(stream) {
-    if (stream.eatSpace()) return null;
-    if (stream.match(/"(?:[^"]|"")*"/)) return "string";
-    if (stream.match(/#(?:N\/A|VALUE!|REF!|NAME\?|DIV\/0!|NUM!|NULL!)/i)) return "atom";
-    if (stream.match(/\b(?:LET|LAMBDA|IF|IFERROR|FILTER|MAP|REDUCE|SCAN|SUM|AVERAGE|SEQUENCE|XLOOKUP|MOD)\b/i)) return "keyword";
-    if (stream.match(/\$?[A-Z]{1,3}\$?\d+\b/i)) return "variableName";
-    if (stream.match(/\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?/)) return "number";
-    if (stream.match(/[A-Z_][A-Z0-9_.]*/i)) return "variableName";
-    if (stream.match(/[+\-*\/^&=<>%,;:{}()[\]#!@]/)) return "operator";
-    stream.next();
-    return null;
-  }
-});
-
 function element<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
   if (!node) throw new Error("Missing element #" + id);
@@ -231,8 +248,27 @@ function setupInputMeasurements(): void {
 }
 
 function makeCodeMirror(): Adapter {
+  if (!codeMirrorModules) throw new Error("CodeMirror modules have not been loaded.");
+  const { basicSetup, EditorView } = codeMirrorModules.setup;
+  const { autocompletion, startCompletion } = codeMirrorModules.autocomplete;
+  const { StreamLanguage } = codeMirrorModules.language;
+  const { lintGutter, setDiagnostics } = codeMirrorModules.lint;
+  const { Compartment, EditorState } = codeMirrorModules.state;
+  const tokenLanguage = StreamLanguage.define({
+    token(stream) {
+      if (stream.eatSpace()) return null;
+      if (stream.match(/"(?:[^"]|"")*"/)) return "string";
+      if (stream.match(/#(?:N\\/A|VALUE!|REF!|NAME\\?|DIV\\/0!|NUM!|NULL!)/i)) return "atom";
+      if (stream.match(/\\b(?:LET|LAMBDA|IF|IFERROR|FILTER|MAP|REDUCE|SCAN|SUM|AVERAGE|SEQUENCE|XLOOKUP|MOD)\\b/i)) return "keyword";
+      if (stream.match(/\\$?[A-Z]{1,3}\\$?\\d+\\b/i)) return "variableName";
+      if (stream.match(/\\d+(?:\\.\\d+)?(?:[Ee][+-]?\\d+)?/)) return "number";
+      if (stream.match(/[A-Z_][A-Z0-9_.]*/i)) return "variableName";
+      if (stream.match(/[+\\-*\\/^&=<>%,;:{}()[\\]#!@]/)) return "operator";
+      stream.next();
+      return null;
+    }
+  });
   const wrapping = new Compartment();
-  let view: EditorView;
   const completion = autocompletion({
     activateOnTyping: true,
     override: [
@@ -252,7 +288,7 @@ function makeCodeMirror(): Adapter {
     ]
   });
 
-  view = new EditorView({
+  const view = new EditorView({
     parent: editorHost,
     state: EditorState.create({
       doc: makeFixture(1024),
@@ -305,7 +341,7 @@ function makeCodeMirror(): Adapter {
 }
 
 let monacoLanguageReady = false;
-function prepareMonaco(): void {
+function prepareMonaco(monaco: MonacoApi): void {
   if (monacoLanguageReady) return;
   monacoLanguageReady = true;
 
@@ -350,12 +386,14 @@ function prepareMonaco(): void {
 }
 
 function makeMonaco(): Adapter {
-  prepareMonaco();
+  if (!monacoApi || !monacoWorkerFactory) throw new Error("Monaco modules have not been loaded.");
+  const monaco = monacoApi;
+  prepareMonaco(monaco);
   const workerGlobal = self as typeof self & {
     MonacoEnvironment?: { getWorker: (_workerId: string, _label: string) => Worker }
   };
   workerGlobal.MonacoEnvironment = {
-    getWorker: () => new EditorWorker()
+    getWorker: () => monacoWorkerFactory!()
   };
 
   const editor = monaco.editor.create(editorHost, {
@@ -430,30 +468,47 @@ function makeMonaco(): Adapter {
   };
 }
 
-function mount(next: Engine): void {
-  const previousText = adapter?.getText() ?? null;
-  const previousCursor = adapter?.getCursor() ?? 0;
+async function mount(next: Engine): Promise<void> {
+  const generation = ++mountGeneration;
+  const previousText = adapter?.getText() ?? rememberedText;
+  const previousCursor = adapter?.getCursor() ?? rememberedCursor;
+  if (adapter) {
+    rememberedText = previousText;
+    rememberedCursor = previousCursor;
+  }
   adapter?.destroy();
   adapter = null;
   editorHost.replaceChildren();
+  editorHost.textContent = next === "monaco" ? "Loading Monaco Editor…" : "Loading CodeMirror 6…";
   latencySamples.length = 0;
   lastLatency = null;
   pendingInput = 0;
   engine = next;
+  const startedAt = performance.now();
 
-  const workerGlobal = self as typeof self & {
-    MonacoEnvironment?: { getWorker: (_workerId: string, _label: string) => Worker }
-  };
-  if (next === "monaco") {
-    workerGlobal.MonacoEnvironment = { getWorker: () => new EditorWorker() };
-    adapter = makeMonaco();
-  } else {
-    adapter = makeCodeMirror();
-  }
+  try {
+    if (next === "monaco") {
+      await loadMonaco();
+    } else {
+      await loadCodeMirror();
+    }
+    if (generation !== mountGeneration) return;
 
-  if (previousText !== null) {
-    adapter.setText(previousText);
-    adapter.setCursor(previousCursor);
+    editorHost.replaceChildren();
+    adapter = next === "monaco" ? makeMonaco() : makeCodeMirror();
+
+    if (previousText !== null) {
+      adapter.setText(previousText);
+      adapter.setCursor(previousCursor);
+    }
+    rememberedText = adapter.getText();
+    rememberedCursor = adapter.getCursor();
+    initializationDurationMs = performance.now() - startedAt;
+  } catch (error) {
+    editorHost.textContent = "エディターの初期化に失敗しました。コンソールを確認してください。";
+    statusDiagnostic.textContent = "初期化エラー";
+    console.error(error);
+    return;
   }
 
   element<HTMLElement>("engine-name").textContent = next === "monaco" ? "Monaco Editor" : "CodeMirror 6";
@@ -473,7 +528,9 @@ element<HTMLButtonElement>("load").addEventListener("click", () => {
   scheduleReadouts();
 });
 
-engineSelect.addEventListener("change", () => mount(engineSelect.value as Engine));
+engineSelect.addEventListener("change", () => {
+  void mount(engineSelect.value as Engine);
+});
 
 element<HTMLButtonElement>("wrap").addEventListener("click", (event) => {
   wrap = !wrap;
@@ -500,6 +557,7 @@ element<HTMLButtonElement>("export").addEventListener("click", () => {
   const report = {
     timestamp: new Date().toISOString(),
     engine,
+    initializationDurationMs,
     userAgent: navigator.userAgent,
     text: {
       utf16CodeUnits: text.length,
@@ -527,5 +585,9 @@ element<HTMLButtonElement>("export").addEventListener("click", () => {
   URL.revokeObjectURL(url);
 });
 
+const initialEngine: Engine = new URLSearchParams(window.location.search).get("engine") === "monaco"
+  ? "monaco"
+  : "codemirror";
+engineSelect.value = initialEngine;
 setupInputMeasurements();
-mount("codemirror");
+void mount(initialEngine);
