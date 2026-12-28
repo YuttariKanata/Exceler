@@ -53,11 +53,20 @@ jobs:
       - name: Report dependency advisories
         shell: pwsh
         run: |
-          npm audit --json | Out-File -FilePath audit.json -Encoding utf8
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host "npm audit reported advisories; details follow."
+          # npm audit returns exit code 1 when advisories exist. That is report data,
+          # not a reason to skip the independent native editor build.
+          $PSNativeCommandUseErrorActionPreference = $false
+          npm audit --json > audit.json
+          $auditExitCode = $LASTEXITCODE
+
+          if ($auditExitCode -ne 0) {
+            Write-Warning "npm audit reported advisories (exit code $auditExitCode)."
+            Get-Content audit.json -Raw | Write-Host
+          } else {
+            Write-Host "npm audit found no known vulnerabilities."
             Get-Content audit.json -Raw | Write-Host
           }
+          exit 0
         working-directory: experiments/editor-comparison/web
 
       - name: Configure MSVC x64 environment
