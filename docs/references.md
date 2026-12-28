@@ -1,15 +1,38 @@
 # 参考資料・調査先
 
-アプリケーション基盤と Excel 数式言語の調査に使う資料を記録します。網羅的な文献目録ではありません。
+アプリケーション基盤、エディター部品、Excel 数式言語の調査に使う資料を記録します。網羅的な文献目録ではありません。
+
+## エディター候補
+
+### CodeMirror 6
+
+- [CodeMirror](https://codemirror.net/)
+  - Web 向けの拡張可能なコードエディター。構文ハイライト、補完、折り畳み、検索、診断、複数選択などの機能を提供する。
+- [CodeMirror — 言語パッケージの作成](https://codemirror.net/examples/lang-package/)
+  - 独自言語サポートや Parser との連携方法。
+
+### Monaco Editor
+
+- [Monaco Editor](https://microsoft.github.io/monaco-editor/)
+  - Visual Studio Code のエディターを基にしたブラウザー用コードエディター。
+- [Monaco Editor — GitHub](https://github.com/microsoft/monaco-editor)
+  - API、配布物、Web Worker、ローカライズ、ライセンスなどの確認先。
+
+### Scintilla
+
+- [Scintilla and SciTE](https://www.scintilla.org/)
+  - Windows、GTK、macOS 向けのソースコード編集コンポーネント。Windows 版は Windows Control として利用できる。
+- [Scintilla Documentation](https://www.scintilla.org/ScintillaDoc.html)
+  - テキスト編集、Undo/Redo、UTF-8、IME、スタイリング、補完、Call Tips、折り畳みなどの API。
+- [Scintilla — Windows での利用方法](https://www.scintilla.org/ScintillaDoc.html#UsingScintilla)
+  - Windows アプリケーションへの組み込み方法を調べる入口。
+- [Lexilla](https://www.scintilla.org/Lexilla.html)
+  - Scintilla 5 系で分離された Lexer ライブラリ。Exceler 独自 Lexer との連携方法を確認する。
 
 ## アプリケーション基盤
 
 - [Vite — はじめに](https://vite.dev/guide/)
-  - 開発サーバー、ビルドツール、TypeScript プロジェクトのテンプレート。
-- [CodeMirror 6](https://codemirror.net/)
-  - ブラウザーで動作する拡張可能なテキストエディター。
-- [CodeMirror — 言語パッケージの作成](https://codemirror.net/examples/lang-package/)
-  - 言語サポート、Lezer 文法、ストリームパーサー、独自 Parser などの連携方法。
+  - Web アプリケーションの開発サーバー・ビルド環境。
 - [TypeScript Handbook — Union Types](https://www.typescriptlang.org/docs/handbook/unions-and-intersections.html)
   - 複数の AST ノード型をまとめるユニオン型。
 - [TypeScript Handbook — Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)
