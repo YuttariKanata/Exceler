@@ -7,7 +7,7 @@ type CodeMirrorModules = {
   lint: typeof import("@codemirror/lint");
   state: typeof import("@codemirror/state");
 };
-type MonacoApi = typeof import("monaco-editor");
+type MonacoApi = typeof import("monaco-editor/editor");
 
 let codeMirrorModules: CodeMirrorModules | null = null;
 let monacoApi: MonacoApi | null = null;
@@ -31,9 +31,13 @@ async function loadCodeMirror(): Promise<void> {
 
 async function loadMonaco(): Promise<void> {
   if (monacoApi && monacoWorkerFactory) return;
-  const [api, worker] = await Promise.all([
-    import("monaco-editor"),
-    import("monaco-editor/esm/vs/editor/editor.worker?worker")
+  // Monaco 0.58 moved its ESM entry points from esm/vs/... to editor/... .
+  // Load the Japanese UI strings before the editor module reads its localization data.
+  await import("monaco-editor/nls/lang/ja");
+  const [api, _features, worker] = await Promise.all([
+    import("monaco-editor/editor"),
+    import("monaco-editor/features/register.all"),
+    import("monaco-editor/editor/editor.worker?worker")
   ]);
   monacoApi = api;
   monacoWorkerFactory = () => new worker.default();
