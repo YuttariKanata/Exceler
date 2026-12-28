@@ -18,7 +18,7 @@ if (-not (Test-Path (Join-Path $Bin "SciLexer.dll"))) {
 New-Item -ItemType Directory -Force -Path $Bin | Out-Null
 Push-Location $Root
 try {
-    & cl.exe /nologo /std:c++20 /EHsc /W4 /O2 /MD /utf-8 /DUNICODE /D_UNICODE "/I$Include" $Source "/Fe:$Exe" /link user32.lib gdi32.lib comctl32.lib
+    & cl.exe /nologo /std:c++20 /EHsc /W4 /O2 /MD /utf-8 /DUNICODE /D_UNICODE "/I$Include" $Source "/Fe:$Exe" /link /SUBSYSTEM:WINDOWS user32.lib gdi32.lib comctl32.lib
     if ($LASTEXITCODE -ne 0) {
         throw "MSVC compilation failed with exit code $LASTEXITCODE."
     }
