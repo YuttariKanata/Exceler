@@ -78,3 +78,37 @@ Excel ワンライナーの実例や実装上の知見を探すための入口�
 - [lambda_chan さんの note](https://note.com/lambda_chan)
 
 Web 上で公開されている数式であっても、自由に再配布できるとは限りません。再利用の許諾が明確でない場合は、出典を記録したうえで、独立した小さなテストケースを作る方針を推奨します。
+
+
+## TypeScript / JavaScript
+
+- [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html)
+  - TypeScript の基本文法と型システム。
+- [TypeScript — Everyday Types](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html)
+  - string、number、配列、関数、オブジェクトなどの基本型。
+- [TypeScript — Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)
+  - union 型と条件分岐による型の絞り込み。
+- [MDN JavaScript Guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide)
+  - JavaScript の基本文法、関数、オブジェクト、モジュール、非同期処理。
+- [Node.js](https://nodejs.org/en)
+  - 開発時に npm / Vite を実行する環境。
+- [npm documentation](https://docs.npmjs.com/)
+  - package.json、package-lock.json、install、scripts の仕様。
+
+## Monaco + Vite
+
+- [Monaco Editor — ESM integration](https://github.com/microsoft/monaco-editor/blob/main/docs/integrate-esm.md)
+  - ESM 版 Monaco の組み込み方と Vite Worker 設定。
+- [Monaco Editor API](https://microsoft.github.io/monaco-editor/typedoc/)
+  - 公開 API の参照先。
+- [Monaco Editor Playground](https://microsoft.github.io/monaco-editor/playground.html)
+  - API の小さな例を試す。
+- [Vite — Getting Started](https://vite.dev/guide/)
+  - プロジェクトの開発・ビルド方法。
+- [Vite 8 release notes](https://vite.dev/blog/announcing-vite8.html)
+  - Vite 8 の Node.js 要件・変更点。
+
+## Monaco のセキュリティ確認
+
+- [Monaco Editor issue #5517: bundled DOMPurify](https://github.com/microsoft/monaco-editor/issues/5517)
+  - Monaco 0.58.0 に同梱される DOMPurify のバージョンと、依存関係スキャナーの警告に関する報告。公開配布前に再確認する。

@@ -1,0 +1,147 @@
+:root {
+  font-family:
+    Inter, "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
+  color: #e5e7eb;
+  background: #0b1020;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 560px;
+  min-height: 360px;
+  overflow: hidden;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-rows: 64px minmax(0, 1fr) 30px;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse at top left, rgb(31 55 91 / 30%), transparent 42%),
+    #0b1020;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  border-bottom: 1px solid #263247;
+  background: rgb(14 21 37 / 92%);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #42658d;
+  border-radius: 9px;
+  background: #152b45;
+  color: #9ac7ff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.brand h1,
+.workspace-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.brand p,
+.workspace-heading p {
+  margin: 3px 0 0;
+  color: #8291a8;
+  font-size: 11px;
+}
+
+.topbar-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a7b4c7;
+  font-size: 12px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #52c69a;
+  box-shadow: 0 0 10px rgb(82 198 154 / 40%);
+}
+
+.workspace {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding: 22px 24px 18px;
+}
+
+.workspace-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px 14px;
+}
+
+.workspace-heading h2 {
+  font-size: 13px;
+}
+
+.engine-label {
+  padding: 5px 9px;
+  border: 1px solid #2e4059;
+  border-radius: 5px;
+  color: #91b6df;
+  font-size: 11px;
+}
+
+.editor {
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  border: 1px solid #2a3a50;
+  border-radius: 9px;
+  background: #1e1e1e;
+  box-shadow: 0 14px 40px rgb(0 0 0 / 22%);
+}
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-top: 1px solid #263247;
+  background: #0e1525;
+  color: #8291a8;
+  font-size: 10px;
+}
+
+.monaco-editor,
+.monaco-editor-background,
+.monaco-editor .margin {
+  border-radius: 8px;
+}
