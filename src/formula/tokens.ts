@@ -4,7 +4,6 @@ type TokenKind =
     | "boolean"
     | "operator"
     | "identifier"
-    | "reference"
     | "punctuation"
     | "string"
     | "error-literal"
