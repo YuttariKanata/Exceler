@@ -66,6 +66,7 @@ npm run build
 ## 重要な設計文書
 
 - [アーキテクチャ](docs/architecture.md)
+- [数式の字句解析・構文解析方針](docs/formula-parsing-design.md)
 - [エディター要件](docs/editor-requirements.md)
 - [数式言語の対応範囲](docs/formula-language-scope.md)
 - [参考資料](docs/references.md)
