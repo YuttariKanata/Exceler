@@ -1,4 +1,4 @@
-type TokenKind =
+export type TokenKind =
     | "formula-prefix"
     | "number"
     | "boolean"
@@ -10,9 +10,9 @@ type TokenKind =
     | "whitespace"
     | "unknown";
 
-interface Token {
-    kind: TokenKind;
-    text: string;
-    start: number;
-    end: number;
+export interface Token {
+    readonly kind: TokenKind;
+    readonly text: string;
+    readonly start: number;
+    readonly end: number;
 }
