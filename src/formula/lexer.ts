@@ -45,6 +45,26 @@ export function tokenize(source: string): Token[] {
             kind = "punctuation";
         } else if (char === " ") {
             kind = "whitespace";
+        } else if (char === "\"") {
+            kind = "string";
+            while (end < source.length) {
+                const nextChar = source.slice(end, end+1);
+
+                // 読んだ文字が " だった時
+                if (nextChar === "\"") {
+                    const nextChar2 = source.slice(end+1, end+2);
+                    if (nextChar2 === "\"") {
+                        // 次の文字も " なら二つ進める
+                        end+=2;
+                    } else {
+                        // 次の文字が " でなければ、最後の " を含めて終了
+                        end++;
+                        break;
+                    }
+                } else {
+                    end++;
+                }
+            }
         } else if (("0" <= char && char <= "9") || char === ".") {
             const nextChar = source.slice(end, end+1);
             const nextIsDigit = ("0" <= nextChar && nextChar <= "9");   

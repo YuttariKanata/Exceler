@@ -132,6 +132,45 @@ const testCases = [
             'number("8") [15, 16)',
         ],
     },
+    
+    // 文字列リテラル
+    {
+        input: '="Hello"',
+        expected: [
+            'formula-prefix("=") [0, 1)',
+            'string(""Hello"") [1, 8)',
+        ],
+    },
+    {
+        input: '=""',
+        expected: [
+            'formula-prefix("=") [0, 1)',
+            'string("""") [1, 3)',
+        ],
+    },
+    {
+        input: '="Hello ""Excel"""',
+        expected: [
+            'formula-prefix("=") [0, 1)',
+            'string(""Hello ""Excel"""") [1, 18)',
+        ],
+    },
+    {
+        input: '="Hello',
+        expected: [
+            'formula-prefix("=") [0, 1)',
+            'string(""Hello") [1, 7)',
+        ],
+    },
+    {
+        input: '="A"&"B"',
+        expected: [
+            'formula-prefix("=") [0, 1)',
+            'string(""A"") [1, 4)',
+            'operator("&") [4, 5)',
+            'string(""B"") [5, 8)',
+        ],
+    },
 ];
 
 const results = testCases.map((test) => {
