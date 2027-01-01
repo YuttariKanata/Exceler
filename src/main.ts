@@ -43,6 +43,95 @@ const testCases = [
     { input: "1E3E4", expected: ['number("1E3") [0, 3)', 'unknown("E") [3, 4)', 'number("4") [4, 5)'] },
     { input: "1.2E3.4", expected: ['number("1.2E3") [0, 5)', 'number(".4") [5, 7)'] },
     { input: "a.4", expected: ['unknown("a") [0, 1)', 'number(".4") [1, 3)'] },
+
+    // 比較演算子
+    {
+        input: "=A1=B1",
+        expected: [
+            'formula-prefix("=") [0, 1)',
+            'unknown("A") [1, 2)',
+            'number("1") [2, 3)',
+            'operator("=") [3, 4)',
+            'unknown("B") [4, 5)',
+            'number("1") [5, 6)',
+        ],
+    },
+    {
+        input: "=A1<B1",
+        expected: [
+            'formula-prefix("=") [0, 1)',
+            'unknown("A") [1, 2)',
+            'number("1") [2, 3)',
+            'operator("<") [3, 4)',
+            'unknown("B") [4, 5)',
+            'number("1") [5, 6)',
+        ],
+    },
+    {
+        input: "=A1>B1",
+        expected: [
+            'formula-prefix("=") [0, 1)',
+            'unknown("A") [1, 2)',
+            'number("1") [2, 3)',
+            'operator(">") [3, 4)',
+            'unknown("B") [4, 5)',
+            'number("1") [5, 6)',
+        ],
+    },
+    {
+        input: "=A1<=B1",
+        expected: [
+            'formula-prefix("=") [0, 1)',
+            'unknown("A") [1, 2)',
+            'number("1") [2, 3)',
+            'operator("<=") [3, 5)',
+            'unknown("B") [5, 6)',
+            'number("1") [6, 7)',
+        ],
+    },
+    {
+        input: "=A1>=B1",
+        expected: [
+            'formula-prefix("=") [0, 1)',
+            'unknown("A") [1, 2)',
+            'number("1") [2, 3)',
+            'operator(">=") [3, 5)',
+            'unknown("B") [5, 6)',
+            'number("1") [6, 7)',
+        ],
+    },
+    {
+        input: "=A1<>B1",
+        expected: [
+            'formula-prefix("=") [0, 1)',
+            'unknown("A") [1, 2)',
+            'number("1") [2, 3)',
+            'operator("<>") [3, 5)',
+            'unknown("B") [5, 6)',
+            'number("1") [6, 7)',
+        ],
+    },
+	{
+		input: "=1+2-3*4/5^6%7&8",
+		expected: [
+			'formula-prefix("=") [0, 1)',
+			'number("1") [1, 2)',
+			'operator("+") [2, 3)',
+			'number("2") [3, 4)',
+			'operator("-") [4, 5)',
+			'number("3") [5, 6)',
+			'operator("*") [6, 7)',
+			'number("4") [7, 8)',
+			'operator("/") [8, 9)',
+			'number("5") [9, 10)',
+			'operator("^") [10, 11)',
+			'number("6") [11, 12)',
+			'operator("%") [12, 13)',
+			'number("7") [13, 14)',
+			'operator("&") [14, 15)',
+			'number("8") [15, 16)',
+		],
+	},
 ];
 
 const results = testCases.map(test => {
@@ -84,13 +173,13 @@ import { createFormulaEditor } from "./editor/create-editor";
 import "./style.css";
 
 function requireElement<T extends Element>(selector: string): T {
-  const element = document.querySelector<T>(selector);
+    const element = document.querySelector<T>(selector);
 
-  if (element === null) {
-    throw new Error(`Required UI element not found: ${selector}`);
-  }
+    if (element === null) {
+        throw new Error(`Required UI element not found: ${selector}`);
+    }
 
-  return element;
+    return element;
 }
 
 const editorHost = requireElement<HTMLDivElement>("#editor");
@@ -99,22 +188,21 @@ const status = requireElement<HTMLSpanElement>("#status");
 const editor = createFormulaEditor(editorHost);
 
 function updateStatus(): void {
-  const model = editor.getModel();
+    const model = editor.getModel();
 
-  if (model === null) {
-    status.textContent = "No document";
-    return;
-  }
+    if (model === null) {
+        status.textContent = "No document";
+        return;
+    }
 
-  status.textContent =
-    model.getValueLength().toLocaleString() + " UTF-16 code units";
+    status.textContent = model.getValueLength().toLocaleString() + " UTF-16 code units";
 }
 
 editor.onDidChangeModelContent(updateStatus);
 updateStatus();
 
 window.addEventListener(
-  "beforeunload",
-  () => editor.dispose(),
-  { once: true }
+    "beforeunload",
+    () => editor.dispose(),
+    { once: true }
 );

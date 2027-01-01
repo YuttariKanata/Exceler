@@ -4,6 +4,12 @@ export function tokenize(source: string): Token[] {
     const tokens: Token[] = [];
     let position = 0;
 
+    // formula-prefix (先頭の = のこと)
+    if (source.slice(0,1) === "=") {
+        tokens.push({kind: "formula-prefix", text: "=", start: 0, end: 1});
+        position = 1;
+    }
+
     while (position < source.length) {
         const start = position;
         let end = position+1;
@@ -11,8 +17,30 @@ export function tokenize(source: string): Token[] {
         const char = source.slice(start, end);
         let kind: TokenKind = "unknown";
 
-        if (char === "+" || char === "-" || char === "*" || char === "/") {
+        if (char === "+" ||
+            char === "-" ||
+            char === "*" ||
+            char === "/" ||
+            char === "^" ||
+            char === "%" ||
+            char === "&" ||
+            char === "=" ||
+            char === "<" ||
+            char === ">" ) {
+
             kind = "operator";
+            if (char === "<") {
+                const nextChar = source.slice(end, end+1);
+                if (nextChar === "=" || nextChar === ">") {
+                    end++;
+                }
+            } else if (char === ">") {
+                const nextChar = source.slice(end, end+1);
+                if (nextChar === "=") {
+                    end++;
+                }
+            }
+
         } else if (char === "(" || char === ")" || char === ",") {
             kind = "punctuation";
         } else if (char === " ") {
@@ -47,7 +75,7 @@ export function tokenize(source: string): Token[] {
                         if (nextChar3 === "+" || nextChar3 === "-") {
                             exponentEnd++;
                         }
-                        
+
                         nextChar3 = source.slice(exponentEnd, exponentEnd+1);
                         if ("0" <= nextChar3 && nextChar3 <="9") {
                             // 次が数字であれば指数表記
