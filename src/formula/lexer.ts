@@ -35,7 +35,35 @@ export function tokenize(source: string): Token[] {
                         if (hasDecimalPoint) {
                             break;
                         }
+                        // 初の小数点なら hasDecimalPoint を true にして続行
                         hasDecimalPoint = true;
+                    } else if (nextChar2 === "e" || nextChar2 === "E") {
+                        // 指数表記である可能性
+                        let exponentEnd = end;  // exponentEnd に引き継ぐ
+                        exponentEnd++;
+
+                        // 次の文字が + か - なら飛ばす
+                        let nextChar3 = source.slice(exponentEnd, exponentEnd+1);
+                        if (nextChar3 === "+" || nextChar3 === "-") {
+                            exponentEnd++;
+                        }
+                        
+                        nextChar3 = source.slice(exponentEnd, exponentEnd+1);
+                        if ("0" <= nextChar3 && nextChar3 <="9") {
+                            // 次が数字であれば指数表記
+                            while (exponentEnd < source.length) {
+                                const nextChar4 = source.slice(exponentEnd, exponentEnd+1);
+
+                                if (!("0" <= nextChar4 && nextChar4 <= "9")) {
+                                    break;
+                                }
+
+                                exponentEnd++;
+                            }
+
+                            end = exponentEnd;
+                        }   // 指数表記でないなら end を変えずに終える
+                        break;
                     } else if (!("0" <= nextChar2 && nextChar2 <= "9")) {
                         break;
                     }
