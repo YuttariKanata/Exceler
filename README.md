@@ -67,6 +67,7 @@ npm run build
 
 - [アーキテクチャ](docs/architecture.md)
 - [数式の字句解析・構文解析方針](docs/formula-parsing-design.md)
+- [AST の初期設計方針](docs/ast-design.md)
 - [Lexer のテストと検証方針](docs/lexer-testing.md)
 - [Excel 定義名の構文調査・実機検証](docs/formula-name-syntax.md)
 - [エディター要件](docs/editor-requirements.md)
