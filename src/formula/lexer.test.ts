@@ -26,11 +26,11 @@ const testCases = [
     { input: "1.e3", expected: ['number("1.e3") [0, 4)'] },
 
     // 不完全な指数表記
-    { input: "1E", expected: ['number("1") [0, 1)', 'unknown("E") [1, 2)'] },
-    { input: "1E+", expected: ['number("1") [0, 1)', 'unknown("E") [1, 2)', 'operator("+") [2, 3)'] },
-    { input: "1E-", expected: ['number("1") [0, 1)', 'unknown("E") [1, 2)', 'operator("-") [2, 3)'] },
-    { input: "1E++3", expected: ['number("1") [0, 1)', 'unknown("E") [1, 2)', 'operator("+") [2, 3)', 'operator("+") [3, 4)', 'number("3") [4, 5)'] },
-    { input: "1E+abc", expected: ['number("1") [0, 1)', 'unknown("E") [1, 2)', 'operator("+") [2, 3)', 'unknown("a") [3, 4)', 'unknown("b") [4, 5)', 'unknown("c") [5, 6)'] },
+    { input: "1E", expected: ['number("1") [0, 1)', 'identifier("E") [1, 2)'] },
+    { input: "1E+", expected: ['number("1") [0, 1)', 'identifier("E") [1, 2)', 'operator("+") [2, 3)'] },
+    { input: "1E-", expected: ['number("1") [0, 1)', 'identifier("E") [1, 2)', 'operator("-") [2, 3)'] },
+    { input: "1E++3", expected: ['number("1") [0, 1)', 'identifier("E") [1, 2)', 'operator("+") [2, 3)', 'operator("+") [3, 4)', 'number("3") [4, 5)'] },
+    { input: "1E+abc", expected: ['number("1") [0, 1)', 'identifier("E") [1, 2)', 'operator("+") [2, 3)', 'identifier("abc") [3, 6)'] },
 
     // 指数表記と演算子の組み合わせ
     { input: "1E3+2", expected: ['number("1E3") [0, 3)', 'operator("+") [3, 4)', 'number("2") [4, 5)'] },
@@ -40,75 +40,105 @@ const testCases = [
 
     // 指数表記の後に別の文字が続く場合
     { input: "1E3.4", expected: ['number("1E3") [0, 3)', 'number(".4") [3, 5)'] },
-    { input: "1E3E4", expected: ['number("1E3") [0, 3)', 'unknown("E") [3, 4)', 'number("4") [4, 5)'] },
+    { input: "1E3E4", expected: ['number("1E3") [0, 3)', 'identifier("E4") [3, 5)'] },
     { input: "1.2E3.4", expected: ['number("1.2E3") [0, 5)', 'number(".4") [5, 7)'] },
-    { input: "a.4", expected: ['unknown("a") [0, 1)', 'number(".4") [1, 3)'] },
+    { input: "a.4", expected: ['identifier("a.4") [0, 3)'] },
+
+    // 識別子（定義名に使える文字の字句的なまとまり）
+    { input: "ExcelerTest", expected: ['identifier("ExcelerTest") [0, 11)'] },
+    { input: "_?.9", expected: ['identifier("_?.9") [0, 4)'] },
+    { input: "\\A\\A.A", expected: ['identifier("\\A\\A.A") [0, 6)'] },
+    { input: "R1C1", expected: ['identifier("R1C1") [0, 4)'] },
+    { input: "TRUE4", expected: ['identifier("TRUE4") [0, 5)'] },
+
+    // セル参照に見える文字列も、Lexerではidentifierとして扱う
+    { input: "XFD1048576", expected: ['identifier("XFD1048576") [0, 10)'] },
+
+    // 識別子の先頭に使えない文字と、数字から始まる場合
+    { input: "?_03", expected: ['unknown("?") [0, 1)', 'identifier("_03") [1, 4)'] },
+    { input: "1ABC", expected: ['number("1") [0, 1)', 'identifier("ABC") [1, 4)'] },
+
+    // 識別子は許可されない文字の直前で終了する
+    {
+        input: "Name+Value",
+        expected: [
+            'identifier("Name") [0, 4)',
+            'operator("+") [4, 5)',
+            'identifier("Value") [5, 10)',
+        ],
+    },
+    {
+        input: "Name Value",
+        expected: [
+            'identifier("Name") [0, 4)',
+            'whitespace(" ") [4, 5)',
+            'identifier("Value") [5, 10)',
+        ],
+    },
+    {
+        input: "Name(Arg1)",
+        expected: [
+            'identifier("Name") [0, 4)',
+            'punctuation("(") [4, 5)',
+            'identifier("Arg1") [5, 9)',
+            'punctuation(")") [9, 10)',
+        ],
+    },
+
 
     // 比較演算子
     {
         input: "=A1=B1",
         expected: [
             'formula-prefix("=") [0, 1)',
-            'unknown("A") [1, 2)',
-            'number("1") [2, 3)',
+            'identifier("A1") [1, 3)',
             'operator("=") [3, 4)',
-            'unknown("B") [4, 5)',
-            'number("1") [5, 6)',
+            'identifier("B1") [4, 6)',
         ],
     },
     {
         input: "=A1<B1",
         expected: [
             'formula-prefix("=") [0, 1)',
-            'unknown("A") [1, 2)',
-            'number("1") [2, 3)',
+            'identifier("A1") [1, 3)',
             'operator("<") [3, 4)',
-            'unknown("B") [4, 5)',
-            'number("1") [5, 6)',
+            'identifier("B1") [4, 6)',
         ],
     },
     {
         input: "=A1>B1",
         expected: [
             'formula-prefix("=") [0, 1)',
-            'unknown("A") [1, 2)',
-            'number("1") [2, 3)',
+            'identifier("A1") [1, 3)',
             'operator(">") [3, 4)',
-            'unknown("B") [4, 5)',
-            'number("1") [5, 6)',
+            'identifier("B1") [4, 6)',
         ],
     },
     {
         input: "=A1<=B1",
         expected: [
             'formula-prefix("=") [0, 1)',
-            'unknown("A") [1, 2)',
-            'number("1") [2, 3)',
+            'identifier("A1") [1, 3)',
             'operator("<=") [3, 5)',
-            'unknown("B") [5, 6)',
-            'number("1") [6, 7)',
+            'identifier("B1") [5, 7)',
         ],
     },
     {
         input: "=A1>=B1",
         expected: [
             'formula-prefix("=") [0, 1)',
-            'unknown("A") [1, 2)',
-            'number("1") [2, 3)',
+            'identifier("A1") [1, 3)',
             'operator(">=") [3, 5)',
-            'unknown("B") [5, 6)',
-            'number("1") [6, 7)',
+            'identifier("B1") [5, 7)',
         ],
     },
     {
         input: "=A1<>B1",
         expected: [
             'formula-prefix("=") [0, 1)',
-            'unknown("A") [1, 2)',
-            'number("1") [2, 3)',
+            'identifier("A1") [1, 3)',
             'operator("<>") [3, 5)',
-            'unknown("B") [5, 6)',
-            'number("1") [6, 7)',
+            'identifier("B1") [5, 7)',
         ],
     },
     {
