@@ -67,6 +67,7 @@ npm run build
 
 - [アーキテクチャ](docs/architecture.md)
 - [数式の字句解析・構文解析方針](docs/formula-parsing-design.md)
+- [Lexer のテストと検証方針](docs/lexer-testing.md)
 - [Excel 定義名の構文調査・実機検証](docs/formula-name-syntax.md)
 - [エディター要件](docs/editor-requirements.md)
 - [数式言語の対応範囲](docs/formula-language-scope.md)
