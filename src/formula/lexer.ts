@@ -131,6 +131,18 @@ function matchToken(source: string, position: number): MatchedToken {
             }
             end++;
         }
+        
+        const text = source.slice(start, end);
+        let isAsciiOnly = true;
+        for (let i = 0; i < text.length; i++) {
+            if (!isAsciiLeters(text[i])) {
+                isAsciiOnly = false;
+                break;
+            }
+        }
+        if (isAsciiOnly && (text.toUpperCase() === "TRUE" || text.toUpperCase() === "FALSE")) {
+            return {kind: "boolean", text: text};
+        }
         return {kind: "identifier", text: source.slice(start, end)};
     }
 
