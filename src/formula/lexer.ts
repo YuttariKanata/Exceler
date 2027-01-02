@@ -9,10 +9,16 @@ const operators = ["<=", "<>", ">=", "+", "-", "*", "/", "^", "%", "&", "=", "<"
 const punctuations = ["(", ")", ","];
 const errorLiterals = ["#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#N/A", "#SPILL!", "#CALC!", "#FIELD!", "#BLOCKED!", "#CONNECT!", "#BUSY!"];
 const stringQuotes = ["\"\"", "\""];
-const digits = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
-const numberStarts = [...digits, "."];
 const exponentSigns = ["e", "E"];
 const signs = ["+", "-"];
+
+function isAsciiLeters(char: string): boolean {
+    return ("a" <= char && char <= "z") || ("A" <= char && char <= "Z");
+}
+
+function isDigit(char: string) {
+    return "0" <= char && char <= "9";
+}
 
 function matchAny(source: string, position: number, targets: readonly string[]): string | undefined {
     let match: string | undefined;
@@ -29,7 +35,7 @@ function matchAny(source: string, position: number, targets: readonly string[]):
 
 function readDigits(source: string, position: number): number {
     let end = position;
-    while (matchAny(source, end, digits) !== undefined) {
+    while (isDigit(source.slice(end, end+1))) {
         end++;
     }
     return end;
@@ -80,10 +86,9 @@ function matchToken(source: string, position: number): MatchedToken {
         return {kind: "string", text: source.slice(start, end)};
     }
 
-    matched = matchAny(source, start, numberStarts);
-    if (matched !== undefined) {        
+    if (isDigit(char) || char === ".") {
         // 小数点一つだけ (先頭が小数点で、かつ次の文字が数字ではない) なら unknown
-        if ((matched === ".") && (matchAny(source, end, digits) === undefined)) {
+        if ((char === ".") && !isDigit(source.slice(end, end+1))) {
             return {kind: "unknown", text: source.slice(start, end)};
         }
 
@@ -109,13 +114,26 @@ function matchToken(source: string, position: number): MatchedToken {
                 exponentEnd += sign.length;
             }
 
-            // その後に数字があれば end を更新し、なければそのまま
-            if (matchAny(source, exponentEnd, digits) !== undefined) {
+            // その後に数字があれば end を更新し、なければ end を更新しない
+            if (isDigit(source.slice(exponentEnd, exponentEnd+1))) {
                 end = readDigits(source, exponentEnd);
             }
         }
         return {kind: "number", text: source.slice(start, end)};
     }
+
+    if (isAsciiLeters(char) || char === "_" || char === "\\") {
+        // identifierとして許される先頭だった場合 (start ~ end)
+        while (end < source.length) {
+            const char2 = source.slice(end, end+1);
+            if (!(isAsciiLeters(char2) || isDigit(char2) || char2 === "_" || char2 === "\\" || char2 === "." || char2 === "?")) {
+                break;
+            }
+            end++;
+        }
+        return {kind: "identifier", text: source.slice(start, end)};
+    }
+
     return {kind: "unknown", text: source.slice(start, start+1)};
 }
 
@@ -130,11 +148,12 @@ export function tokenize(source: string): Token[] {
     }
 
     while (position < source.length) {
-        const matchedToken = matchToken(source, position);
         let end: number;
-        end = position + matchedToken.text.length;
-        tokens.push({kind: matchedToken.kind, text: matchedToken.text, start: position, end: end});
 
+        const matchedToken = matchToken(source, position);
+        end = position + matchedToken.text.length;
+        
+        tokens.push({kind: matchedToken.kind, text: matchedToken.text, start: position, end: end});
         position = end;
     }
 
