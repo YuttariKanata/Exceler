@@ -200,7 +200,7 @@ const testCases = [
     { input: "TRUE?", expected: ['identifier("TRUE?") [0, 5)'] },
     { input: "FALSE4", expected: ['identifier("FALSE4") [0, 6)'] },
     { input: "FALSE_", expected: ['identifier("FALSE_") [0, 6)'] },
-    { input: "FALSE.x", expected: ['identifier("FALSE.x") [0, 8)'] },
+    { input: "FALSE.x", expected: ['identifier("FALSE.x") [0, 7)'] },
     { input: "FALSE?", expected: ['identifier("FALSE?") [0, 6)'] },
     { input: "XTRUE", expected: ['identifier("XTRUE") [0, 5)'] },
     { input: "NOTTRUE", expected: ['identifier("NOTTRUE") [0, 7)'] },
@@ -549,7 +549,7 @@ const testCases = [
     },
     {
         input: '""""',
-        expected: ['string(""""") [0, 4)'],
+        expected: ['string("""""") [0, 4)'],
     },
     {
         input: '"A""B"',
