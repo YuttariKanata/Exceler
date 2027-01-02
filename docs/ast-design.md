@@ -185,4 +185,3 @@ Pratt Parser は演算子ごとに優先順位と結合規則を持つ。Excel �
 
 - [Microsoft Learn: MS-XLSX 2.2.2 Formulas](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/3d025add-118d-4413-9856-ab65712ec1b0)
 - [Microsoft Support: 演算子と Excel での優先順位](https://support.microsoft.com/ja-jp/excel/calculation-operators-and-precedence-in-excel)
-- [Microsoft Support: Excel で数式内の計算演算子を使用する](https://support.microsoft.com/ja-jp/office/excel-%E3%81%A7%E6%95%B0%E5%BC%8F%E5%86%85%E3%81%AE%E8%A8%88%E7%AE%97%E6%BC%94%E7%AE%97%E5%AD%90%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B-4d0b3b17-1a6c-4f0e-bc3c-2f6f8f4e0d9c)
