@@ -1,4 +1,4 @@
-import { tokenize } from "./lexer";
+import { tokenize, matchToken } from "./lexer";
 
 const testCases = [
     // 整数
